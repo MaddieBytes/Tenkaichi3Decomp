@@ -55,20 +55,31 @@ static void test_accept_input(void) {
     CHECK(Bt3Training_AcceptInput(0, T_GUARD | T_BLAST) == (BT3_TRAIN_GUARD | BT3_TRAIN_BLAST));
     /* A vanishing step: guard newly pressed while a direction is held. The held
      * direction also raises its movement bit, as it should. */
-    CHECK(Bt3Training_AcceptInput(T_UP, T_UP | T_GUARD) == (BT3_TRAIN_GUARD | BT3_TRAIN_UP | BT3_TRAIN_VANISH));
-    CHECK(Bt3Training_AcceptInput(0, T_GUARD | T_LEFT) == (BT3_TRAIN_GUARD | BT3_TRAIN_VANISH | BT3_TRAIN_LEFT));
+    CHECK(Bt3Training_AcceptInput(T_UP, T_UP | T_GUARD) == (BT3_TRAIN_GUARD | BT3_TRAIN_UP | BT3_TRAIN_VANISH | BT3_TRAIN_MOVE));
+    CHECK(Bt3Training_AcceptInput(0, T_GUARD | T_LEFT) == (BT3_TRAIN_GUARD | BT3_TRAIN_VANISH | BT3_TRAIN_LEFT | BT3_TRAIN_MOVE));
     /* Guard press with no direction is not a vanish. */
     CHECK(Bt3Training_AcceptInput(0, T_GUARD) == BT3_TRAIN_GUARD);
+    /* Held movement / shoulders and the step edge. */
+    CHECK((Bt3Training_AcceptInput(0, T_UP) & BT3_TRAIN_MOVE) != 0);
+    CHECK((Bt3Training_AcceptInput(0, 0x800u) & BT3_TRAIN_ASCEND) != 0);
+    CHECK((Bt3Training_AcceptInput(0, 0x1000u) & BT3_TRAIN_DESCEND) != 0);
+    CHECK((Bt3Training_AcceptInput(T_LEFT, T_LEFT | T_DASH) & BT3_TRAIN_STEP) != 0);
+    CHECK((Bt3Training_AcceptInput(0, T_DASH) & BT3_TRAIN_STEP) == 0); /* dash alone is a short dash */
 }
 
 static void test_accept_command(void) {
     /* BTLC_SWITCH (0x1000) is a member switch. */
     CHECK(Bt3Training_AcceptCommand(0x00001000u) == BT3_TRAIN_SWITCH);
     CHECK(Bt3Training_AcceptCommand(0) == BT3_TRAIN_NONE);
-    /* Other command bits are not the switch. */
-    CHECK(Bt3Training_AcceptCommand(0x00000FFFu) == BT3_TRAIN_NONE);
+    /* Other command bits are not the switch (0xFFF carries the charge-blast bits, not 0x1000). */
+    CHECK((Bt3Training_AcceptCommand(0x00000FFFu) & BT3_TRAIN_SWITCH) == 0);
     /* Switch plus other bits still reports the switch. */
     CHECK((Bt3Training_AcceptCommand(0x00001000u | 0x1u) & BT3_TRAIN_SWITCH) != 0);
+    /* Skill (charge + guard) and super/ultimate (charge + blast) commands. */
+    CHECK((Bt3Training_AcceptCommand(0x00004000u) & BT3_TRAIN_SKILL) != 0);
+    CHECK((Bt3Training_AcceptCommand(0x00008000u) & BT3_TRAIN_SKILL) != 0);
+    CHECK((Bt3Training_AcceptCommand(0x00000200u) & BT3_TRAIN_ULTIM) != 0);
+    CHECK((Bt3Training_AcceptCommand(0x00000100u) & BT3_TRAIN_ULTIM) == 0); /* not a charge-blast bit */
 }
 
 static void test_evaluate_result(void) {

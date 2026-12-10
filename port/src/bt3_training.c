@@ -50,6 +50,19 @@ struct Bt3TrainingInputDef {
     const char *note;
 };
 static const struct Bt3TrainingInputDef kInputTable[] = {
+    { "NormalMove",     BT3_TRAIN_MOVE,   -1, "any direction held (stick / d-pad; conditions 4, 5)" },
+    { "Step",           BT3_TRAIN_STEP,   25, "dash press + direction (conditions 25..28) -> steps 0x1B..0x1E" },
+    { "Jump",           BT3_TRAIN_ASCEND, 8,  "P ASCEND (conditions 8, 9)" },
+    { "MoveUp",         BT3_TRAIN_ASCEND, -1, "H ASCEND" },
+    { "MoveDown",       BT3_TRAIN_DESCEND,-1, "H DESCEND" },
+    { "RushAttack",     BT3_TRAIN_RUSH,   79, "P RUSH" },
+    { "SmashAttack",    BT3_TRAIN_RUSH,   -1, "rush held / smash; verify the hold timing" },
+    { "RushKidan",      BT3_TRAIN_BLAST,  80, "P BLAST (ki blast projectile)" },
+    { "SmashKidan",     BT3_TRAIN_BLAST,  -1, "held BLAST (smash ki blast); verify" },
+    { "Throw",          BT3_TRAIN_NONE,   -1, "verify BT3 throw input" },
+    { "RushInAttack",   BT3_TRAIN_NONE,   -1, "rush-in variant; verify" },
+    { "Skill",          BT3_TRAIN_SKILL,  113, "H CHARGE + P GUARD (conditions 113, 114) -> Blast 1" },
+    { "UltimateBlast",  BT3_TRAIN_ULTIM,  108, "H CHARGE + P BLAST (conditions 108..110); the direction picks the slot" },
     { "Guard",          BT3_TRAIN_GUARD,  33, "C-P GUARD_H; action 0x38 guard" },
     { "GuardUp",        BT3_TRAIN_GUARD,  36, "C-H GUARD_H and H UP; guard up" },
     { "GuardDown",      BT3_TRAIN_GUARD,  37, "C-H GUARD_H and H DOWN; guard down" },
@@ -133,6 +146,12 @@ uint32_t Bt3Training_AcceptInput(uint32_t prev_buttons, uint32_t cur_buttons) {
     /* A vanishing step is a guard press with a direction held this frame. */
     if ((fired & BT3_TRAIN_GUARD) &&
         (cur_buttons & 0x000000F0u)) fired |= BT3_TRAIN_VANISH;
+    /* Held movement/shoulders (conditions read from the button word). */
+    if (cur_buttons & 0x000000F0u) fired |= BT3_TRAIN_MOVE;    /* any direction held (NormalMove) */
+    if (cur_buttons & 0x00000800u) fired |= BT3_TRAIN_ASCEND;  /* BTLB_ASCEND held */
+    if (cur_buttons & 0x00001000u) fired |= BT3_TRAIN_DESCEND; /* BTLB_DESCEND held */
+    /* Step: dash pressed while a direction is held (ShortDash is the dash press alone). */
+    if ((press & 0x00000002u) && (cur_buttons & 0x000000F0u)) fired |= BT3_TRAIN_STEP;
     return fired;
 }
 
@@ -142,6 +161,10 @@ uint32_t Bt3Training_AcceptCommand(uint32_t commands) {
     /* A member switch is a command, not a button: rush + the held direction the game's prompt asks
        for, built into BTLC_SWITCH (include/battle/btl_input.h; BtlInput_TestSwitch). */
     if (commands & 0x00001000u) fired |= BT3_TRAIN_SWITCH; /* BTLC_SWITCH */
+    /* Skill: hold CHARGE, press GUARD (conditions 113, 114 = CHARGE_GUARD / _U). */
+    if (commands & (0x00004000u | 0x00008000u)) fired |= BT3_TRAIN_SKILL;
+    /* Super / ultimate: hold CHARGE, press BLAST (conditions 108..110 = CHARGE_BLAST / _U / _D). */
+    if (commands & (0x00000200u | 0x00000400u | 0x00000800u)) fired |= BT3_TRAIN_ULTIM;
     return fired;
 }
 

@@ -35,8 +35,14 @@ enum Bt3TrainingInput {
     BT3_TRAIN_LEFT   = 1u << 7,
     BT3_TRAIN_RIGHT  = 1u << 8,
     BT3_TRAIN_VANISH = 1u << 9,  /* vanishing step: guard press + a direction */
-    BT3_TRAIN_SWITCH = 1u << 10, /* member switch */
-    BT3_TRAIN_COUNT  = 11
+    BT3_TRAIN_SWITCH = 1u << 10, /* member switch (command) */
+    BT3_TRAIN_MOVE   = 1u << 11, /* any direction held (NormalMove) */
+    BT3_TRAIN_STEP   = 1u << 12, /* dash pressed while a direction is held (Step) */
+    BT3_TRAIN_ASCEND = 1u << 13, /* ascend held (Jump / MoveUp) */
+    BT3_TRAIN_DESCEND= 1u << 14, /* descend held (MoveDown) */
+    BT3_TRAIN_SKILL  = 1u << 15, /* skill: hold CHARGE, press GUARD (command) */
+    BT3_TRAIN_ULTIM  = 1u << 16, /* super / ultimate: hold CHARGE, press BLAST (command) */
+    BT3_TRAIN_COUNT  = 17
 };
 
 /* The nine SZ judgment types, evaluated over state BT3 already has. */

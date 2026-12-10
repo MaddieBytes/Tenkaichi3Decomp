@@ -3,38 +3,36 @@
 Source: `Source/SS/Public/EBattlePracticeAcceptedInputsType.h` in
 [WistfulHopes/SparkingZERO_ModProject](https://github.com/WistfulHopes/SparkingZERO_ModProject) (branch
 `MLReleaseCandidate`). This is Sparking ZERO's **own** enum of every input its training mode can watch —
-i.e. the game's definition of its battle inputs. It is the canonical checklist this port should measure
-against, not a guess from guides.
+the game's definition of its battle inputs, and the canonical checklist this port measures against.
 
-**67 inputs** (the header has `None` plus these 67; earlier notes said "75", which was wrong). Our training
-catalog `kInputTable` (`port/src/bt3_training.c`) maps **17** of them. The other **50** are unmapped.
-
-Legend: **M** = in `kInputTable` (an input/drill exists); **—** = not mapped yet.
+**67 inputs** (the header has `None` plus these 67; earlier notes said "75", which was wrong). The catalog
+`kInputTable` (`port/src/bt3_training.c`) now lists **30** of them; **37** remain. A `M` means catalogued in
+`kInputTable` (an accepted input / drill) — some of those still have the BT3 input unverified (`cond -1`).
 
 | # | enum | | # | enum | |
 |---|---|---|---|---|---|
-| 1 | NormalMove | — | 35 | RushHFN | — |
-| 2 | Step | — | 36 | RushRHNR | — |
+| 1 | NormalMove | M | 35 | RushHFN | — |
+| 2 | Step | M | 36 | RushRHNR | — |
 | 3 | ShortDash | M | 37 | RushLFN | — |
-| 4 | Jump | — | 38 | RushGSN | — |
-| 5 | MoveUp | — | 39 | PowerSmash | — |
-| 6 | MoveDown | — | 40 | JustSmash | — |
-| 7 | RushAttack | — | 41 | FullPowerSmash | — |
-| 8 | RushInAttack | — | 42 | VanishingAssault | M |
-| 9 | SmashAttack | — | 43 | DragonDashAttack | — |
+| 4 | Jump | M | 38 | RushGSN | — |
+| 5 | MoveUp | M | 39 | PowerSmash | — |
+| 6 | MoveDown | M | 40 | JustSmash | — |
+| 7 | RushAttack | M | 41 | FullPowerSmash | — |
+| 8 | RushInAttack | M | 42 | VanishingAssault | M |
+| 9 | SmashAttack | M | 43 | DragonDashAttack | — |
 | 10 | Guard | M | 44 | DragonHoming | — |
 | 11 | GuardUp | M | 45 | DragonSmash | — |
 | 12 | GuardDown | M | 46 | BurstSmash | — |
-| 13 | Throw | — | 47 | VanishingAttack | M |
+| 13 | Throw | M | 47 | VanishingAttack | M |
 | 14 | Charge | M | 48 | LightningAttack | — |
-| 15 | RushKidan | — | 49 | ChaseChange | — |
-| 16 | SmashKidan | — | 50 | Ascertain | — |
+| 15 | RushKidan | M | 49 | ChaseChange | — |
+| 16 | SmashKidan | M | 50 | Ascertain | — |
 | 17 | Repel | M | 51 | SuperAscertain | — |
 | 18 | RevengeCounter | M | 52 | SuperCounter | M |
 | 19 | ThrowEscape | M | 53 | ZCounter | M |
-| 20 | Skill | — | 54 | SparkingRush | — |
+| 20 | Skill | M | 54 | SparkingRush | — |
 | 21 | Blast | M | 55 | HyperSmash | — |
-| 22 | UltimateBlast | — | 56 | HighSpeedMove | — |
+| 22 | UltimateBlast | M | 56 | HighSpeedMove | — |
 | 23 | Change | M | 57 | SuperHighSpeedMove | — |
 | 24 | Transform | M | 58 | BlastCombo | — |
 | 25 | DragonDash | — | 59 | SparkingCombo | — |
@@ -48,28 +46,24 @@ Legend: **M** = in `kInputTable` (an input/drill exists); **—** = not mapped y
 | 33 | RushFLK | — | 67 | ParrySmash | — |
 | 34 | RushSCN | — | | | |
 
-So **50 inputs are not mapped**. Many are SZ-specific (DragonDash/ZBurstDash/Soar/Swoop, the Speed-move
-combos, the Sparking-only SparkingCombo/SparkingRush/HighSpeedMove, ParrySmash, Ascertain/SuperAscertain).
-Mapping each is the per-mechanic work of `docs/port/gameplay_port.md`.
+**37 inputs are still `—`**, mostly SZ-specific: DragonDash, ZBurstDash, Soar, Swoop, the passives, the six
+`Rush*` speed-move variants, the smash family (PowerSmash/JustSmash/FullPowerSmash/ParrySmash), the follow-ups
+(DragonDashAttack/Homing/Smash, BurstSmash, LightningAttack, BurstMeteor, DashAttack/Rising/Blow, DownThrow),
+the Sparking-only ones (SparkingRush, SparkingCombo, HighSpeedMove/SuperHighSpeedMove, BlastCombo), and the
+defensive read inputs (Ascertain, SuperAscertain, ChaseChange, MoveStandup).
 
 ## Where else to search (beyond this enum)
 
-The enum names the *inputs*. The **actions, states and per-character moves** are elsewhere in the same mod
-project and in the game data:
-
-- **Action / state enums** — `Source/SS/Public/EKoratAction*.h` (`EKoratActionCategoryType`,
-  `EKoratActionAttackType`, `EKoratActionConditionDown`, body pitch/yaw modes, …), `ECharacterBattleState.h`,
-  `EBattleStatus.h`, `EBattleSettleAttackType.h`. These describe what an input *does* (the action system) and
-  the fighter states — the SZ side of a "keep / disable" disposition.
-- **Per-character move sets** — SZ's own data tables (Unreal assets). Tools: `FModel` or `UAssetAPI` + `repak`
-  on the game's `.pak` files; the modding community publishes data-table dumps. This gives each character's
-  Skills / Supers / Ultimates (the `Blast`/`Skill`/`UltimateBlast` contents).
-- **In-game move list** — SZ's pause-menu / training "Command List" shows every command per character. It is
-  the authoritative input list in human form, and what the training mode teaches.
-- **Community references** — a Sparking ZERO wiki / move-list database for cross-checking names and inputs
-  (use to confirm, not as the source of truth).
-- **The port's own BT3 side** — the 114 `BtlInput_TestAction` conditions (`include/battle/btl_char_ctl.h`)
-  and the action ranges (`docs/systems/combat.md`) are the BT3 checklist to map each SZ input onto.
+- **Action / state enums** — `Source/SS/Public/EKoratAction*.h`, `ECharacterBattleState.h`, `EBattleStatus.h`,
+  `EBattleSettleAttackType.h`. These say what an input *does* and the fighter states (the SZ side of a
+  keep / disable disposition).
+- **Per-character move sets** — SZ's Unreal data tables (`FModel` / `UAssetAPI` / `repak` on the `.pak` files),
+  or the in-game Command List; the modding community publishes dumps. This gives each character's
+  Skills / Supers / Ultimates.
+- **In-game Command List** — SZ's pause / training move list, per character.
+- **Community references** — a Sparking ZERO wiki / move-list database, to confirm names and inputs.
+- **The BT3 side** — the 114 `BtlInput_TestAction` conditions (`include/battle/btl_char_ctl.h`) and action
+  ranges (`docs/systems/combat.md`), which each SZ input maps onto.
 
 ## How to use this
 
