@@ -124,6 +124,11 @@ int Bt3Training_FramesElapsed(void);
  * held in cur. Pure: no state, no game memory. */
 uint32_t Bt3Training_AcceptInput(uint32_t prev_buttons, uint32_t cur_buttons);
 
+/* Accept the command-word inputs. commands is the BTLC_* word of the current
+ * frame (chr + 0x944). Returns a mask of BT3_TRAIN_*; currently the member
+ * switch (BTLC_SWITCH). Pure: no state, no game memory. */
+uint32_t Bt3Training_AcceptCommand(uint32_t commands);
+
 /* Evaluate the drill result. fired = mask of BT3_TRAIN_* accepted this frame;
  * judged = mask of BT3_JUDGE_* raised (reserved: success can later require one);
  * target = config.target_input; window = config.success_window_frames;

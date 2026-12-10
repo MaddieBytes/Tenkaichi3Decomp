@@ -1,14 +1,13 @@
-/* Per-mechanic judgment tests: each accepted input drives its drill to a result,
- * and each implemented judgment is raised by the mechanic that produces it. A
- * fake fighter-memory fixture (real memory at the game's offsets) stands in for
- * the fighter, driving the real Bt3Training_Tick / observation hooks.
+/* Per-mechanic judgment tests: each accepted input (button or command) drives its
+ * drill to a result, and each implemented judgment is raised by the mechanic that
+ * produces it. A fake fighter-memory fixture (real memory at the game's offsets)
+ * stands in for the fighter, driving the real Bt3Training_Tick / observation hooks.
  *
  *   cc -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all \
  *       -Iport/include port/tests/training/test_training_judgments.c -lm \
  *       -o training_judgments_test && ./training_judgments_test
  *
- * Ends with "training judgments OK"; a failed check prints it and exits with 1.
- * Complements test_training_e2e.c (scenarios); this one is per mechanic. */
+ * Ends with "training judgments OK"; a failed check prints it and exits with 1. */
 #include "../../src/bt3_training.c"
 
 #include <stdio.h>
@@ -18,8 +17,10 @@
 enum {
     FIX_SIZE         = 0x1600,
     F_BUTTONS        = 0x940,
+    F_COMMANDS       = 0x944,
     F_ACTION         = 0x948,
     F_ACTIONFRAME    = 0x964,
+    F_ANIM           = 0x974,
     F_MEMBER0_HEALTH = 0x9A4 + 0x40,
     F_EVADE_A        = 0x1068
 };
@@ -28,6 +29,7 @@ enum {
     B_GUARD = 0x001u, B_DASH = 0x002u, B_BLAST = 0x004u, B_RUSH = 0x008u,
     B_UP = 0x010u, B_DOWN = 0x020u, B_LEFT = 0x040u, B_RIGHT = 0x080u, B_CHARGE = 0x200u
 };
+enum { C_SWITCH = 0x1000u }; /* BTLC_SWITCH */
 
 static uint8_t sPlayer[FIX_SIZE];
 static int sFailed;
@@ -38,27 +40,33 @@ void BtlMember_AddBlast(void *chr, int32_t amount) { (void)chr; (void)amount; }
 
 static void fclear(void) { memset(sPlayer, 0, FIX_SIZE); }
 static void fput(int off, uint32_t v) { memcpy(sPlayer + off, &v, 4); }
-static void tick(uint32_t buttons) { fput(F_BUTTONS, buttons); Bt3Training_Tick(sPlayer); }
+static void tick2(uint32_t buttons, uint32_t commands) {
+    fput(F_BUTTONS, buttons);
+    fput(F_COMMANDS, commands);
+    Bt3Training_Tick(sPlayer);
+}
+static void tick(uint32_t buttons) { tick2(buttons, 0); }
 
 /* --- acceptance: each wired input drives its drill to success ----------------- */
 struct AcceptCase {
     const char *name;
-    uint32_t target; /* the drill's target input */
-    uint32_t prev;   /* last frame's button word */
-    uint32_t cur;    /* this frame's button word */
+    uint32_t target;   /* the drill's target input */
+    uint32_t prev;     /* last frame's button word */
+    uint32_t cur;      /* this frame's button word */
+    uint32_t commands; /* this frame's command word */
 };
-/* SWITCH is not here: AcceptInput does not produce it (input not verified yet). */
 static const struct AcceptCase kAccept[] = {
-    { "guard",  BT3_TRAIN_GUARD,  0, B_GUARD },
-    { "blast",  BT3_TRAIN_BLAST,  0, B_BLAST },
-    { "dash",   BT3_TRAIN_DASH,   0, B_DASH },
-    { "charge", BT3_TRAIN_CHARGE, 0, B_CHARGE },
-    { "rush",   BT3_TRAIN_RUSH,   0, B_RUSH },
-    { "up",     BT3_TRAIN_UP,     0, B_UP },
-    { "down",   BT3_TRAIN_DOWN,   0, B_DOWN },
-    { "left",   BT3_TRAIN_LEFT,   0, B_LEFT },
-    { "right",  BT3_TRAIN_RIGHT,  0, B_RIGHT },
-    { "vanish", BT3_TRAIN_VANISH, B_LEFT, B_LEFT | B_GUARD }, /* guard pressed while a direction is held */
+    { "guard",  BT3_TRAIN_GUARD,  0, B_GUARD, 0 },
+    { "blast",  BT3_TRAIN_BLAST,  0, B_BLAST, 0 },
+    { "dash",   BT3_TRAIN_DASH,   0, B_DASH,  0 },
+    { "charge", BT3_TRAIN_CHARGE, 0, B_CHARGE, 0 },
+    { "rush",   BT3_TRAIN_RUSH,   0, B_RUSH,  0 },
+    { "up",     BT3_TRAIN_UP,     0, B_UP,    0 },
+    { "down",   BT3_TRAIN_DOWN,   0, B_DOWN,  0 },
+    { "left",   BT3_TRAIN_LEFT,   0, B_LEFT,  0 },
+    { "right",  BT3_TRAIN_RIGHT,  0, B_RIGHT, 0 },
+    { "vanish", BT3_TRAIN_VANISH, B_LEFT, B_LEFT | B_GUARD, 0 }, /* guard pressed while a direction is held */
+    { "switch", BT3_TRAIN_SWITCH, 0, 0, C_SWITCH },              /* a command, not a button */
 };
 
 static void test_acceptance(void) {
@@ -70,8 +78,8 @@ static void test_acceptance(void) {
         cfg.target_input = kAccept[i].target;
         Bt3Training_BeginMatch(&cfg);
         fclear();
-        tick(kAccept[i].prev); /* establishes the previous word */
-        tick(kAccept[i].cur);  /* the edge this mechanic needs */
+        tick2(kAccept[i].prev, 0); /* establishes the previous word */
+        tick2(kAccept[i].cur, kAccept[i].commands);
         if (Bt3Training_Result() != 1) {
             fprintf(stderr, "FAILED acceptance: %s did not complete its drill\n", kAccept[i].name);
             sFailed = 1;
@@ -94,7 +102,7 @@ static void test_acceptance_negative(void) {
 /* --- judgments: each implemented judgment is raised by its mechanic ------------ */
 enum Trigger {
     TR_HIT, TR_GUARD_CRASH, TR_AVOID_OBS, TR_EVADE_FLAG,
-    TR_ACTION, TR_ACTION_FRAME, TR_DAMAGE, TR_MOVE
+    TR_ACTION, TR_ACTION_FRAME, TR_DAMAGE, TR_MOVE, TR_SECTION
 };
 struct JudgeCase {
     const char *name;
@@ -110,6 +118,7 @@ static const struct JudgeCase kJudge[] = {
     { "action_elapsed (frames)",     BT3_JUDGE_ACTION_ELAPSED, TR_ACTION_FRAME },
     { "damage_received (health)",    BT3_JUDGE_DAMAGE_RECEIVED, TR_DAMAGE },
     { "action_move (direction)",     BT3_JUDGE_ACTION_MOVE,    TR_MOVE },
+    { "section_changed (anim id)",   BT3_JUDGE_SECTION_CHANGED, TR_SECTION },
 };
 
 static void test_judgments(void) {
@@ -130,11 +139,15 @@ static void test_judgments(void) {
         case TR_ACTION_FRAME: fput(F_ACTIONFRAME, 5); break;
         case TR_MOVE:         fput(F_BUTTONS, B_UP); break;
         case TR_DAMAGE:       fput(F_MEMBER0_HEALTH, 10000); break;
+        case TR_SECTION:      break; /* two ticks below */
         }
         if (kJudge[i].trigger == TR_DAMAGE) {
             Bt3Training_Tick(sPlayer);            /* records health */
             fput(F_MEMBER0_HEALTH, 5000);         /* the hit */
             Bt3Training_Tick(sPlayer);
+        } else if (kJudge[i].trigger == TR_SECTION) {
+            fput(F_ANIM, 5); Bt3Training_Tick(sPlayer); /* establishes the animation */
+            fput(F_ANIM, 6); Bt3Training_Tick(sPlayer); /* it changes */
         } else {
             Bt3Training_Tick(sPlayer);
         }

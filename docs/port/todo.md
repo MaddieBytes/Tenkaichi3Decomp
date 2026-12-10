@@ -28,9 +28,9 @@ The harness is ported and wired (docs/systems/training.md, docs/port/README.md
    (`Bt3TrainingMenu_DrillName`).
 5. **Per-mechanic judgment tests.** DONE (2026-12-10): `port/tests/training/test_training_judgments.c`,
    table-driven. Each wired input completes its drill; each implemented judgment is raised by its mechanic.
-   Wired `ActionMove` (a direction input) in `Tick` — it was declared but never raised. Not wired and so
-   not covered: `SectionChanged` (needs an animation-section field), and the `SWITCH` input (not in
-   `AcceptInput` yet).
+   Wired `ActionMove` (a direction input) and `SectionChanged` (the animation id `chr+0x974` changing) in
+   `Tick` — both were declared but never raised. `SWITCH` is accepted now via the `BTLC_SWITCH` command
+   (`Bt3Training_AcceptCommand`).
 6. **Verify in a live battle.** Blocked on roadmap stage 2 (a controllable fight); the port
    also cannot be linked on this machine (no 32-bit libgcc), so only compile-checked.
 7. **Step 2: AI chooses mechanics via its rule/action layer.** Probabilistic (the AI picks among
@@ -41,8 +41,9 @@ The harness is ported and wired (docs/systems/training.md, docs/port/README.md
 
 The SZ accepted-input catalog mapped so far is in `port/src/bt3_training.c`
 (`kInputTable`). Still `cond -1` or unverified: FastAvoidance, RevengeCounter, Repel,
-ThrowEscape, Change (member switch), Transform, and StepInSway (condition 25 known, no
-primitive). SuperCounter / ZCounter / GuardUp / GuardDown have known conditions but need
+ThrowEscape, Transform, and StepInSway (condition 25 known, no primitive). Change (member
+switch) is accepted now (the `BTLC_SWITCH` command), though its `BtlInput_TestAction` id is
+not identified. SuperCounter / ZCounter / GuardUp / GuardDown have known conditions but need
 verified button/command wiring and timing windows.
 
 ## Project roadmap (docs/roadmap.md)

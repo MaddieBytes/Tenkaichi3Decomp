@@ -21,6 +21,7 @@
  * its health at +0x00 (include/battle/btl_char_member.h). */
 enum {
     OFF_INPUT_BUTTONS = 0x940,
+    OFF_INPUT_COMMANDS = 0x944, /* BtlInputRecord.commands (record 0x938 + 0x0C) */
     OFF_ACTION        = 0x948,
     OFF_FRAMES_IN_ACT = 0x964,
     OFF_ACTIVE_MEMBER = 0x994,
@@ -29,6 +30,7 @@ enum {
     OFF_EVADE_A       = 0x1068,
     OFF_EVADE_B       = 0xE00,
     OFF_EVADE_C       = 0xE04,
+    OFF_ANIM          = 0x974, /* fighter animation id (BtlAnim_GetId) */
     MEMBER_SLOTS      = 5      /* BTL_MEMBER_SLOTS, include/battle/btl_char_member.h:12 */
 };
 
@@ -63,7 +65,7 @@ static const struct Bt3TrainingInputDef kInputTable[] = {
     { "RevengeCounter", BT3_TRAIN_NONE,   -1, "verify BT3 input" },
     { "Repel",          BT3_TRAIN_NONE,   -1, "verify BT3 input" },
     { "ThrowEscape",    BT3_TRAIN_NONE,   -1, "verify BT3 input" },
-    { "Change",         BT3_TRAIN_SWITCH, -1, "member switch via action 0xF3; command-word wiring" },
+    { "Change",         BT3_TRAIN_SWITCH, -1, "member switch: the BTLC_SWITCH command (rush + held direction)" },
     { "Transform",      BT3_TRAIN_NONE,   -1, "verify BT3 input" }
 };
 
@@ -82,6 +84,7 @@ static struct {
     int avoid_pending;       /* an Avoid observation is waiting to be folded in */
     int hit_pending;         /* a Hit observation is waiting to be folded in */
     int guard_crash_pending; /* a GuardCrash observation is waiting to be folded in */
+    int prev_anim;           /* last frame's animation id, for SectionChanged */
 } state;
 
 static uint32_t read_u32(const void *p, size_t o) {
@@ -130,6 +133,15 @@ uint32_t Bt3Training_AcceptInput(uint32_t prev_buttons, uint32_t cur_buttons) {
     /* A vanishing step is a guard press with a direction held this frame. */
     if ((fired & BT3_TRAIN_GUARD) &&
         (cur_buttons & 0x000000F0u)) fired |= BT3_TRAIN_VANISH;
+    return fired;
+}
+
+uint32_t Bt3Training_AcceptCommand(uint32_t commands) {
+    uint32_t fired = BT3_TRAIN_NONE;
+
+    /* A member switch is a command, not a button: rush + the held direction the game's prompt asks
+       for, built into BTLC_SWITCH (include/battle/btl_input.h; BtlInput_TestSwitch). */
+    if (commands & 0x00001000u) fired |= BT3_TRAIN_SWITCH; /* BTLC_SWITCH */
     return fired;
 }
 
@@ -251,9 +263,11 @@ void Bt3Training_Tick(void *player) {
 
     if (!Bt3Training_Active()) return;
 
-    /* Input acceptance: edge-detect the player's buttons against last frame. */
+    /* Input acceptance: edge-detect the player's buttons against last frame, then add the
+       command-word inputs (a member switch is a command, not a button). */
     buttons = player ? read_u32(player, OFF_INPUT_BUTTONS) : 0u;
     fired = Bt3Training_AcceptInput(state.prev_buttons, buttons);
+    if (player) fired |= Bt3Training_AcceptCommand(read_u32(player, OFF_INPUT_COMMANDS));
     state.prev_buttons = buttons;
 
     state.frames++;
@@ -271,6 +285,13 @@ void Bt3Training_Tick(void *player) {
         state.judgments |= BT3_JUDGE_ACTION_ELAPSED;
     if (player && read_s32(player, OFF_ACTION) != 0)
         state.judgments |= BT3_JUDGE_ACTION_PLAYED;
+    if (player) {
+        int anim = read_s32(player, OFF_ANIM);
+
+        if (state.prev_anim != 0 && anim != state.prev_anim)
+            state.judgments |= BT3_JUDGE_SECTION_CHANGED;
+        state.prev_anim = anim;
+    }
 
     /* DamageReceived: health fell since last frame. */
     health = member_health(player);

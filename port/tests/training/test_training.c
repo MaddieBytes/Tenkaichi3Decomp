@@ -61,6 +61,16 @@ static void test_accept_input(void) {
     CHECK(Bt3Training_AcceptInput(0, T_GUARD) == BT3_TRAIN_GUARD);
 }
 
+static void test_accept_command(void) {
+    /* BTLC_SWITCH (0x1000) is a member switch. */
+    CHECK(Bt3Training_AcceptCommand(0x00001000u) == BT3_TRAIN_SWITCH);
+    CHECK(Bt3Training_AcceptCommand(0) == BT3_TRAIN_NONE);
+    /* Other command bits are not the switch. */
+    CHECK(Bt3Training_AcceptCommand(0x00000FFFu) == BT3_TRAIN_NONE);
+    /* Switch plus other bits still reports the switch. */
+    CHECK((Bt3Training_AcceptCommand(0x00001000u | 0x1u) & BT3_TRAIN_SWITCH) != 0);
+}
+
 static void test_evaluate_result(void) {
     /* Non-timing drill: the target landing is success. */
     CHECK(Bt3Training_EvaluateResult(BT3_TRAIN_BLAST, 0, BT3_TRAIN_BLAST, 0, 0, 1, 0) == 1);
@@ -85,6 +95,7 @@ static void test_evaluate_result(void) {
 
 int main(void) {
     test_accept_input();
+    test_accept_command();
     test_evaluate_result();
     if (sFailed) { fprintf(stderr, "training FAILED\n"); return 1; }
     printf("training OK\n");

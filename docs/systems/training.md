@@ -66,7 +66,7 @@ it):
 | `ActionMove` | a direction input (up/down/left/right held), `Bt3Training_AcceptInput` |
 | `ActionAvoid` | the evade hook, or the evade levels (`+0x1068`/`+0xE00`/`+0xE04`) |
 | `ActionElapsedTime` | frames-in-action counter (`chr+0x964`) |
-| `SectionChanged` | **not wired**: an animation section change (no field read yet) |
+| `SectionChanged` | the animation id (`chr+0x974`) changing |
 
 The accepted-input catalog maps onto the 114 action-input ids of `BtlInput_TestAction`
 (`include/battle/btl_char_ctl.h`) and the button/command words (`BTLB_*`, `BTLC_*` in
@@ -135,9 +135,9 @@ cc -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -Iport/include 
   DamageReceived, a timed drill (guard inside vs outside the window), the observation hooks, the
   action judgments and auto-recover.
 - `test_training_judgments.c` — **per-mechanic** coverage, table-driven: each wired input (guard,
-  blast, dash, charge, rush, four directions, vanish) completes its drill, and each implemented
+  blast, dash, charge, rush, four directions, vanish, member switch) completes its drill, and each
   judgment (AttackHits, DamageReceived, GuardCrash, ActionMove, ActionAvoid, ActionPlayed,
-  ActionElapsedTime) is raised by its mechanic. `SectionChanged` is not wired, so it is not covered.
+  ActionElapsedTime, SectionChanged) is raised by its mechanic.
 - `test_training_menu.c` — the drill catalog and the pending-drill hand-off.
 
 ### Wiring into the game (implemented)
