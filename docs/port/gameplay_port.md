@@ -112,6 +112,20 @@ custom-params case).
 for a Sway are the wiring step, and need a running fight. Revenge Counter (R3) and Super Counter (Up + Square)
 are sibling decisions, not modelled here.
 
+## Mechanic 3: Revenge Counter / Super Counter
+
+The two reversals beside Perception (official guide): **Revenge Counter** — `[R3]`, costs a Skill Count, works
+even while being attacked (a resource, not a window); **Super Counter** — `[Up + Square]`, works even while hit
+or from behind, with "extremely precise timing" (a very tight window, no skill cost stated).
+
+Decision, pure and tested: `port/src/bt3_counters.c` — `Bt3Counters_Evaluate(params, input, &spend)` returns
+none / **Revenge** / **Super**. Super wins when both are pressed and it lands inside its window; otherwise a
+pressed Revenge with enough skill is a **Revenge** (spends the skill). `Bt3CountersParams` holds the numbers
+(Revenge skill cost, Super window), placeholders until SZ's data. Tested by `port/tests/counters`.
+
+**Nothing is wired** (needs a running fight). Revenge requires the game's skill count read; Super needs the
+incoming hit's frames-to-impact, as Perception does.
+
 ## The R-item catalog (the mapping, started)
 
 The 17 SZ accepted inputs already mapped live in `port/src/bt3_training.c` (`kInputTable`) and are the
