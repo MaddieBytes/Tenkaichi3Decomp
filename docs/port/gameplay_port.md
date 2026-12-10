@@ -33,9 +33,10 @@ From the official Bandai Namco guides ("The Beginner's Guide", "Combos and Featu
 
 ### Where the earlier plan was off (audit)
 
-- **Standard combos (wired) are wrong.** SZ Standard: Supers are `R2+Square` / `R2+Triangle`, the **Ultimate
-  is `R2+Circle`**, and **Skills are `R2 + D-pad`**. The wired `Bt3Controls_Combo` mapped Circle to GUARD (a
-  Skill) instead of the Ultimate, and put Skills on Circle rather than D-pad. Needs correcting.
+- **Standard combos** (were wrong, now fixed). SZ Standard: Supers are `R2+Square` / `R2+Triangle`, the
+  **Ultimate is `R2+Circle`**, and **Skills are `R2 + D-pad`**. `Bt3Controls_Combo` had mapped Circle to
+  GUARD (a Skill); it now maps Circle to BLAST (the Ultimate) and turns `R2 + D-pad` into GUARD, so charge +
+  guard fires the BT3 skill.
 - **Sonic Sway** is a last-moment **Super Perception (Circle)** against a Rush, not `R1+Circle`.
 - **The dodge family is bigger** than one row: Step/Short Dash, High-Speed Evasion, Step-in Sway, Sonic Sway
   and Vanishing Assault are distinct.
@@ -206,13 +207,13 @@ it is safe online and in replays (the decisions are unchanged).
 - Setting + UI: `controls_scheme` (0 Classic, 1 Standard), a "Control scheme" combo in the F1 window's
   Controls tab (`port/src/gs/ui.cpp`).
 
-**Standard combos — WIRED BUT WRONG (see the audit above).** `Bt3Controls_Combo` currently maps, while CHARGE
-(R2) is held, Square/Triangle → BLAST (a Super) and **Circle → GUARD (a Skill)**, plus right stick down → R3
-(Revenge Counter). Per the official guide the Standard inputs are **Super `R2+Square` / `R2+Triangle`,
-Ultimate `R2+Circle`, Skills `R2 + D-pad`**, so Circle should be the Ultimate (a Blast), not a Skill, and
-Skills come from the D-pad. The wiring (pad path of `BtlInput_BuildRecord`, cached scheme at `BtlInput_Init`)
-and the tests are otherwise sound; the mapping must be corrected, and Skills need the `R2 + D-pad` → BT3
-charge + guard translation (BT3 has no free action button for it).
+**Standard combos (fixed):** `Bt3Controls_Combo(scheme, physical, rsDown, dpadHeld)` folds the SZ Standard
+inputs into the action word. While CHARGE (R2) is held, **Square / Triangle (Supers) and Circle (Ultimate)** all
+mean BLAST (charged Blasts; the slot is BT3's); with CHARGE held, no face button and a held **D-pad** direction
+it adds **GUARD** (BT3's skill is charge + guard, so the guard is synthesised); right stick down adds R3
+(Revenge Counter). Wired in the pad path of `BtlInput_BuildRecord` (the D-pad bits are read before the stick is
+merged, so a stick direction does not trigger a skill); the scheme is cached at `BtlInput_Init`. Tested by
+`test_controls.c`. SZ's exact face-to-slot split is still BT3's decision (the technique slot), not reproduced.
 
 **The control scheme is only the input.** What the buttons *do* is battle logic: Perception (Circle), Sonic
 Sway (R1 + Circle) and the exact Super-1/2/Ultimate slot selection are SZ **mechanics**, listed under "What

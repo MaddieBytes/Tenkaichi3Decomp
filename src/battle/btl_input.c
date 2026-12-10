@@ -436,10 +436,11 @@ void BtlInput_BuildRecord(BtlInputChr *chr) {
             if (sControlsScheme == BT3_CONTROLS_STANDARD) {
                 u32 actionMask = BTLB_GUARD | BTLB_DASH | BTLB_BLAST | BTLB_RUSH |
                                  BTLB_CHARGE | BTLB_ASCEND | BTLB_DESCEND | BTLB_LOCKON;
+                int dpadHeld = (buttons & (BTLB_UP | BTLB_DOWN | BTLB_LEFT | BTLB_RIGHT)) != 0; /* D-pad only: the stick is not merged yet */
 
                 buttons = (buttons & ~actionMask) |
                           Bt3Controls_Combo(sControlsScheme, Bt3Controls_Physical(raw->rawHeld),
-                                            (raw->rawHeld & PAD_RSTICK_DOWN) != 0);
+                                            (raw->rawHeld & PAD_RSTICK_DOWN) != 0, dpadHeld);
             }
 #endif
             stick[0] = raw->rawStickX;

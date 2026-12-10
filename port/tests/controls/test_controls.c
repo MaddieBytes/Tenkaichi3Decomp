@@ -75,29 +75,37 @@ static void test_remap_combos(void) {
 }
 
 static void test_combo(void) {
-    /* Classic has no combos: it is exactly the base remap, no R3. */
-    CHECK(Bt3Controls_Combo(BT3_CONTROLS_CLASSIC, BT3_PHYS_SQUARE, 1) == B_RUSH);
-    CHECK(Bt3Controls_Combo(BT3_CONTROLS_CLASSIC, BT3_PHYS_R2 | BT3_PHYS_SQUARE, 0) ==
+    /* Classic has no combos: exactly the base remap, no R3, dpad ignored. */
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_CLASSIC, BT3_PHYS_SQUARE, 1, 0) == B_RUSH);
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_CLASSIC, BT3_PHYS_R2 | BT3_PHYS_SQUARE, 0, 1) ==
           Bt3Controls_Remap(BT3_CONTROLS_CLASSIC, BT3_PHYS_R2 | BT3_PHYS_SQUARE));
-    CHECK((Bt3Controls_Combo(BT3_CONTROLS_CLASSIC, 0, 1) & B_R3) == 0);
+    CHECK((Bt3Controls_Combo(BT3_CONTROLS_CLASSIC, 0, 1, 0) & B_R3) == 0);
 
-    /* Standard, no charge: Square rush, Circle lock-on. */
-    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_SQUARE, 0) == B_RUSH);
-    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_CIRCLE, 0) == B_LOCKON);
-    /* Standard shoulders: guard R1, ascend L1, descend L2, dash Cross. */
-    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_R1, 0) == B_GUARD);
-    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_L1, 0) == B_ASCEND);
-    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_L2, 0) == B_DESCEND);
-    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_CROSS, 0) == B_DASH);
+    /* Standard, no charge: Square rush, Circle lock-on, R1 guard, L1/L2 shoulders, Cross dash. */
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_SQUARE, 0, 0) == B_RUSH);
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_CIRCLE, 0, 0) == B_LOCKON);
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_R1, 0, 0) == B_GUARD);
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_L1, 0, 0) == B_ASCEND);
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_L2, 0, 0) == B_DESCEND);
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_CROSS, 0, 0) == B_DASH);
 
-    /* Standard, charging (R2 held): Square and Triangle are BLAST (supers), Circle is GUARD (skills). */
-    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_R2 | BT3_PHYS_SQUARE, 0) == (B_CHARGE | B_BLAST));
-    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_R2 | BT3_PHYS_TRIANGLE, 0) == (B_CHARGE | B_BLAST));
-    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_R2 | BT3_PHYS_CIRCLE, 0) == (B_CHARGE | B_GUARD));
+    /* Charged Supers (Square/Triangle) and Ultimate (Circle) are all Blasts. */
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_R2 | BT3_PHYS_SQUARE, 0, 0) == (B_CHARGE | B_BLAST));
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_R2 | BT3_PHYS_TRIANGLE, 0, 0) == (B_CHARGE | B_BLAST));
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_R2 | BT3_PHYS_CIRCLE, 0, 0) == (B_CHARGE | B_BLAST));
+
+    /* Skills are R2 + D-pad: with no face button, a held D-pad adds GUARD (charge + guard). */
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_R2, 0, 1) == (B_CHARGE | B_GUARD));
+    /* A face button wins over the D-pad: a Super, not a Skill. */
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_R2 | BT3_PHYS_SQUARE, 0, 1) == (B_CHARGE | B_BLAST));
+    /* Charging with nothing else is just CHARGE; R1 while charging is not a guard (it is the skill
+       trigger), so it stays CHARGE only. */
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_R2, 0, 0) == B_CHARGE);
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_R2 | BT3_PHYS_R1, 0, 0) == B_CHARGE);
 
     /* Revenge Counter: right stick down adds R3. */
-    CHECK((Bt3Controls_Combo(BT3_CONTROLS_STANDARD, 0, 1) & B_R3) != 0);
-    CHECK((Bt3Controls_Combo(BT3_CONTROLS_STANDARD, 0, 0) & B_R3) == 0);
+    CHECK((Bt3Controls_Combo(BT3_CONTROLS_STANDARD, 0, 1, 0) & B_R3) != 0);
+    CHECK((Bt3Controls_Combo(BT3_CONTROLS_STANDARD, 0, 0, 0) & B_R3) == 0);
 }
 
 int main(void) {
