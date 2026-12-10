@@ -159,6 +159,26 @@ The follow-up matrix (Vanishing Attack after an Assault, Dragon Homing, Lightnin
 Z-Burst) is the next expansion here; it needs a "follow-up available" flag from the battle and is more
 character-dependent. Not wired yet.
 
+## The combat state machine (the seam to wire)
+
+`port/src/bt3_combat.c` — `Bt3Combat_Update(params, &state, input, &result)`, one call per fighter per frame,
+ties the pieces together and owns the per-fighter state:
+
+- updates **Sparking** every frame (the gauge fills by charging) and notes the frame it begins;
+- resolves a **defensive reaction** to an incoming hit first (Super Counter > Revenge > Read/Sway > Evasion);
+- otherwise the **offensive decision** (Rush / Smash / finisher / launchers / Vanishing Assault);
+- otherwise reports the frame Sparking Mode begins.
+
+State is `Bt3CombatState { Bt3Sparking, Bt3OffenseState }`; params are the sub-params; the result is
+a category (none / defense / offense / sparking), the action (an enum of that group), the spend (Ki / skill),
+the chain length, and the Sparking flags. It is what a battle's wiring would call: hand it the frame's
+buttons plus the fight context (incoming attack kind and frames-to-impact, Ki, skill count, stock) and it
+returns the SZ action. Pure and tested by `port/tests/combat` (defense priority, spends, rush, Sparking
+start, idle, null).
+
+Still to add here: the offence follow-up matrix (Vanishing Attack / Dragon Homing / Lightning Attack / Burst
+Meteor), which needs a "follow-up available" flag from the battle. Nothing is wired yet (needs a fight).
+
 ## The R-item catalog (the mapping, started)
 
 The 17 SZ accepted inputs already mapped live in `port/src/bt3_training.c` (`kInputTable`) and are the
