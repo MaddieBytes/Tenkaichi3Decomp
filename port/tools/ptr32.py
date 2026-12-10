@@ -70,7 +70,10 @@ def apply(data, edits):
 
 def parse(data, args):
     tu = ci.Index.create().parse("in.i", args=args, unsaved_files=[("in.i", data.decode("latin-1"))])
-    errs = [d for d in tu.diagnostics if d.severity >= 3]
+    # clang 23 raises "non-void function should return a value" as an error on a few of the game's old-style
+    # functions that gcc only warns about; the port tolerates them (as the 32-bit clang path does), so ignore
+    # just that diagnostic and fail on anything else.
+    errs = [d for d in tu.diagnostics if d.severity >= 3 and "should return a value" not in d.spelling]
     if errs:
         raise RuntimeError(f"{errs[0].spelling} (line {errs[0].location.line})")
     return tu
