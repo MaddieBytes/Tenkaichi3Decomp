@@ -12,8 +12,10 @@ The harness is ported and wired (docs/systems/training.md, docs/port/README.md
    through a guard state (`BtlColl_IsGuarding(opp)`); a guard that held went through
    `BtlHit_CheckGuard` instead. Not modeled: the narrower ki-exhausted break (guard result 5
    emptying ki, flag `0xBE`); a drill can test that flag later.
-2. **Dummy-behaviour driver.** `BT3_DUMMY_ATTACK` / `GUARD` / `VANISH`: push a rule into the
-   level -1 dummy's single rule list (`src/battle/btl_ai_act.c`).
+2. **Dummy-behaviour driver.** DONE (2026-12-10): `Bt3Training_DummyInput` wired in
+   `BtlAi_SendInput` (`src/battle/btl_ai_seq.c`) for a side with `level < 0` (the dummy). Attacks
+   pulse rush, guards hold guard, vanish pulses guard + left. Direct pad control, not a rule pushed
+   into the disc-loaded rule list. Assumes the dummy has AI parameters (any playable character).
 3. **Drill-selection UI.** A "Training" tab in the F1 window (`port/src/gs/ui.cpp`, tabs 0-9
    today) to set target input, dummy behaviour, timing window and auto-recover; it fills
    `Bt3TrainingConfig`. Today training runs free play (target input 0).

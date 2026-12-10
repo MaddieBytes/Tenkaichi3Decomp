@@ -93,8 +93,9 @@ fighter's own fields at their PS2 offsets, the way `bt3_zcounter2.c` does):
   charge / rush / directions / vanishing step) from the `BTLB_*` button word.
 - `Bt3Training_EvaluateResult(...)` — the drill result: in progress / success / fail, including the
   timing window for timed drills (the Z-Counter shape) and the time limit.
-- `Bt3Training_Tick(player, dummy)` — per frame: samples input, folds the observation hooks into
+- `Bt3Training_Tick(player)` — per frame: samples input, folds the observation hooks into
   judgments, evaluates the result, and refills the blast gauge when auto-recover is on.
+- `Bt3Training_DummyInput(buttons, stickX, stickY)` — the dummy behaviour driver (see below).
 - Observation hooks — `ObserveIncomingAttack`, `ObserveHit`, `ObserveGuardCrash`, `ObserveAvoid`.
 
 Fighter offsets the live layer reads (all **Verified** against the headers):
@@ -162,9 +163,24 @@ Note on `HitChr` offsets (confirmed in `include/battle/btl_char_hit.h`): `side` 
 now"). The module's `is_evasion_active` reads those as one signal, so the explicit `ObserveAvoid`
 hook is the authoritative "avoided" for judged drills.
 
+### Dummy behaviour driver
+
+`Bt3Training_DummyInput` lets a drill make the level -1 dummy attack, guard or vanish. Wired in
+`BtlAi_SendInput` (`src/battle/btl_ai_seq.c`), the point the dummy's virtual pad is handed to the
+fighter: when the side's `level < 0` (the training dummy) and the harness drives it, the module's
+buttons replace the AI's own. `BtlAiMgr_Update` runs ahead of `BtlChars_SampleInput` in the frame, so
+this is the dummy's last input writer before the fighter reads it.
+
+- **ATTACK** pulses rush (a fresh press every 4th frame); **GUARD** holds guard; **VANISH** pulses
+guard while left is held (guard press + direction). A press is pulsed because the game reads a
+newly-down bit as a press: a held bit would be a hold, not repeated presses.
+- Chosen over pushing a rule into the dummy's rule list: that list is disc-loaded AI data (common
+file 2), not code, and direct pad control is deterministic, which a drill wants.
+- Assumes the dummy has AI parameters (`BtlObj_Get(side)->param`), true of any playable character;
+without them `BtlAiMgr_Update` skips the side and the driver is not reached.
+
 ### Not yet done
 
 The drill selection UI (choosing a target input, dummy behaviour, timing window) has no surface yet;
-free play runs the harness with no drill. Dummy-behaviour scripting (`BT3_DUMMY_ATTACK` / `GUARD` /
-`VANISH`, pushing a rule into the level -1 dummy's single list in `src/battle/btl_ai_act.c`) is also
-future work. Both are inert until the roadmap's headless-simulation stage runs a controllable battle.
+free play runs the harness with no drill. Inert until the roadmap's headless-simulation stage runs a
+controllable battle.

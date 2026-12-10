@@ -4737,9 +4737,11 @@ mode is a sandbox with a judgment layer; its own headers (WistfulHopes/SparkingZ
     kind mismatch or from behind).
 - **Free play.** With no drill selection UI yet, a training battle runs the harness with target input 0: judgment
   tracking and blast-gauge auto-recover (`BtlMember_AddBlast` each frame), no pass/fail. A drill configures a
-  target input, a dummy behaviour and a timing window when the UI lands. Dummy-behaviour scripting
-  (`BT3_DUMMY_ATTACK` / `GUARD` / `VANISH`, a rule pushed into the level -1 dummy's single list in
-  `src/battle/btl_ai_act.c`) is future work.
+  target input, a dummy behaviour and a timing window when the UI lands.
+- **Dummy behaviour.** `Bt3Training_DummyInput` drives the level -1 dummy (wired in `BtlAi_SendInput`,
+  `src/battle/btl_ai_seq.c`, at the point the dummy's pad is handed to the fighter): attack pulses rush, guard
+  holds guard, vanish pulses guard + left. Direct pad control, not a rule pushed into the disc-loaded rule
+  list; assumes the dummy has AI parameters (any playable character).
 - **Checked.** `port/tests/training/test_training.c` (pure logic) and `test_training_e2e.c` (the whole harness
   through `Bt3Training_Tick` on a fake fighter-memory fixture at the real offsets), both under ASan/UBSan. The
   module and the three wired files compile with the project's real flags (`-m32 -std=gnu89`/`gnu99` plus

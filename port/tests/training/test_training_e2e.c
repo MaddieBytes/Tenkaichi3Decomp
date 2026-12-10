@@ -199,6 +199,49 @@ static void test_auto_recover(void) {
     CHECK(sAddBlastCalls == 0);
 }
 
+/* The dummy behaviour driver: what the harness asks the dummy's pad to do. */
+static void test_dummy_input(void) {
+    struct Bt3TrainingConfig cfg;
+    uint32_t b;
+    float x, y;
+
+    memset(&cfg, 0, sizeof cfg);
+    cfg.target_input = 0;
+
+    /* Idle (the default): the AI's own pad is used. */
+    cfg.dummy = BT3_DUMMY_IDLE;
+    Bt3Training_BeginMatch(&cfg);
+    CHECK(Bt3Training_DummyInput(&b, &x, &y) == 0);
+
+    /* Inactive: not driven. */
+    Bt3Training_EndMatch();
+    CHECK(Bt3Training_DummyInput(&b, &x, &y) == 0);
+
+    /* Attack: a rush press on frame 0, none on frame 1 (a press, not a hold). */
+    cfg.dummy = BT3_DUMMY_ATTACK;
+    Bt3Training_BeginMatch(&cfg);
+    fclear(sPlayer);
+    CHECK(Bt3Training_DummyInput(&b, &x, &y) == 1 && b == 0x8u); /* RUSH */
+    Bt3Training_Tick(sPlayer);                            /* frame 0 -> 1 */
+    CHECK(Bt3Training_DummyInput(&b, &x, &y) == 1 && b == 0u);
+
+    /* Guard: held every frame. */
+    cfg.dummy = BT3_DUMMY_GUARD;
+    Bt3Training_BeginMatch(&cfg);
+    fclear(sPlayer);
+    CHECK(Bt3Training_DummyInput(&b, &x, &y) == 1 && b == 0x1u); /* GUARD */
+    Bt3Training_Tick(sPlayer);
+    CHECK(Bt3Training_DummyInput(&b, &x, &y) == 1 && b == 0x1u);
+
+    /* Vanish: guard + left on frame 0, left held after (guard press + direction). */
+    cfg.dummy = BT3_DUMMY_VANISH;
+    Bt3Training_BeginMatch(&cfg);
+    fclear(sPlayer);
+    CHECK(Bt3Training_DummyInput(&b, &x, &y) == 1 && b == (0x1u | 0x40u));
+    Bt3Training_Tick(sPlayer);
+    CHECK(Bt3Training_DummyInput(&b, &x, &y) == 1 && b == 0x40u);
+}
+
 int main(void) {
     test_gate();
     test_blast_drill();
@@ -207,6 +250,7 @@ int main(void) {
     test_observations();
     test_action_judgments();
     test_auto_recover();
+    test_dummy_input();
     if (sFailed) { fprintf(stderr, "training e2e FAILED\n"); return 1; }
     printf("training e2e OK\n");
     return 0;

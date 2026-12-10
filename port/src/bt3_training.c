@@ -180,6 +180,40 @@ int Bt3Training_Result(void) { return state.result; }
 uint32_t Bt3Training_JudgmentsRaised(void) { return state.judgments; }
 int Bt3Training_FramesElapsed(void) { return state.frames; }
 
+/* --- Dummy behaviour driver ------------------------------------------------- */
+
+/* BTLB_* bits the driver presses (include/battle/btl_input.h). */
+enum {
+    DRV_GUARD = 0x00000001u, /* BTLB_GUARD */
+    DRV_RUSH  = 0x00000008u, /* BTLB_RUSH */
+    DRV_LEFT  = 0x00000040u  /* BTLB_LEFT */
+};
+
+int Bt3Training_DummyInput(uint32_t *buttons, float *stickX, float *stickY) {
+    uint32_t b = 0;
+
+    if (!Bt3Training_Active()) return 0;
+    switch (state.config.dummy) {
+    case BT3_DUMMY_ATTACK:
+        /* A rush attack: a fresh press every 4th frame, not a held button. */
+        if ((state.frames & 3) == 0) b = DRV_RUSH;
+        break;
+    case BT3_DUMMY_GUARD:
+        b = DRV_GUARD; /* guard is a hold */
+        break;
+    case BT3_DUMMY_VANISH:
+        /* A vanishing step: guard pressed while left is held, pulsed every 8th frame. */
+        b = ((state.frames & 7) == 0) ? (DRV_GUARD | DRV_LEFT) : DRV_LEFT;
+        break;
+    default:
+        return 0; /* BT3_DUMMY_IDLE (or free play): leave the AI's own pad */
+    }
+    if (buttons) *buttons = b;
+    if (stickX) *stickX = 0.0f;
+    if (stickY) *stickY = 0.0f;
+    return 1;
+}
+
 /* --- Observation hooks ------------------------------------------------------ */
 
 void Bt3Training_ObserveIncomingAttack(void *dummy) {

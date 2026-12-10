@@ -1,6 +1,9 @@
 #include "common.h"
 #include "battle/btl_ai_int.h"
 #include "battle/btl_ai_seq_a.h"
+#ifdef PORT
+#include "bt3_training.h"
+#endif
 
 /*
  * CPU player, first object: 0x1B4140..0x1B6D50 (the former btl_ai_seq_a.c, 0x1B4140..0x1B6008, merged at
@@ -1541,6 +1544,21 @@ void BtlAi_RunSeq(BtlAiWork *ai) {
 
 /* Hands this frame's buttons and stick to the fighter (the same path a pad feeds). */
 void BtlAi_SendInput(BtlAiWork *ai) {
+#ifdef PORT
+    /* Training harness: drive the level -1 dummy's behaviour directly (attack / guard / vanish) instead of
+       the AI's own pad, while a drill asks for it. Runs before the fighters sample input (BtlAiMgr_Update is
+       ahead of BtlChars_SampleInput in the frame), so this is the dummy's last input writer. */
+    if (ai->level < 0) {
+        u32 buttons;
+        f32 stickX;
+        f32 stickY;
+
+        if (Bt3Training_DummyInput(&buttons, &stickX, &stickY)) {
+            BtlCharApi_SetInjectedInput(ai->objId, buttons, stickX, stickY);
+            return;
+        }
+    }
+#endif
     BtlCharApi_SetInjectedInput(ai->objId, ai->out.buttons, ai->out.stickX, ai->out.stickY);
 }
 
