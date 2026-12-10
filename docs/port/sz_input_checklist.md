@@ -60,6 +60,10 @@ defensive read inputs (Ascertain, SuperAscertain, ChaseChange, MoveStandup).
 - **Per-character move sets** — SZ's Unreal data tables (`FModel` / `UAssetAPI` / `repak` on the `.pak` files),
   or the in-game Command List; the modding community publishes dumps. This gives each character's
   Skills / Supers / Ultimates.
+- **The numbers themselves** — damage, timings, gauge rates and window lengths are **variables in UE5
+  Blueprints / data assets**, not source. Getting SZ-exact values means extracting them (UAssetAPI against the
+  Blueprint CDO, or data-table dumps) and feeding them in as data; see `docs/port/gameplay_port.md` "Data".
+  The port's constants are placeholders until then.
 - **In-game Command List** — SZ's pause / training move list, per character.
 - **Community references** — a Sparking ZERO wiki / move-list database, to confirm names and inputs.
 - **The BT3 side** — the 114 `BtlInput_TestAction` conditions (`include/battle/btl_char_ctl.h`) and action

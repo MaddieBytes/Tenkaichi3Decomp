@@ -11,7 +11,9 @@
  * then flag 6 (powered-up) on the spend. See docs/port/gameplay_port.md "Mechanic 1". This models the
  * gauge/enter/drain decision; the combo->Ki fill is a separate gauge and not modelled here.
  *
- * Pure: no game memory. Numbers are placeholders to tune; the state machine is what the tests pin. */
+ * Pure: no game memory. The numbers are placeholders: SZ's real rates are UE5 Blueprint variables to
+ * extract (docs/port/gameplay_port.md "Data"), so keep them data, not logic. The state machine is what
+ * the tests pin. */
 
 #include <stdint.h>
 

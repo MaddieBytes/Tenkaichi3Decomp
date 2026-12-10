@@ -112,8 +112,28 @@ mapping status and pointers to the action/state enums and game data, is
   `bt3_zcounter2.c` pattern. The PS2 matching build is unchanged.
 - **A drill + judgment** per mechanic (`Bt3TrainingConfig` + the harness), so the mechanic is tested
   the moment it exists, not only in a played fight.
-- **Fidelity is a per-mechanic decision**: SZ-exact (needs reverse-engineering SZ's parameters from
-  the mod project / play) or SZ-inspired adapted to BT3's feel. Most start adapted.
+- **Fidelity is a per-mechanic decision**: SZ-exact (needs SZ's own parameters) or SZ-inspired adapted to
+  BT3's feel. Most start adapted.
+
+## Data: SZ's values live in UE5, and we will have to extract them
+
+Sparkling ZERO's numbers — damage, timings, gauge fill/drain rates, window lengths, and each character's
+move table — are **variables inside UE5 Blueprints and data assets**, not code we can read like BT3's. To
+match SZ exactly we will have to **pull those variables out of the game**. Design with that in mind:
+
+- **Every SZ-derived parameter is data, never hardcoded.** Put them in a parameter struct / table per
+  mechanic (defaults are placeholders now), so extracted values drop in without touching the logic. The
+  Sparking rates (`bt3_sparking.c`) and drill windows are placeholders for exactly this reason.
+- **Extraction is its own workstream.** Tools: `FModel` and `UAssetAPI` (parse `.uasset` / Blueprint
+  generated-class defaults / data tables) and `repak` (unpack the `.pak`s). Data tables are easiest; Blueprint
+  variables need UAssetAPI against the Blueprint's CDO. The modding community publishes some dumps — use them
+  to cross-check.
+- **Pipeline:** extract → normalise to a small params file (per mechanic / per character) → load in the port
+  like any other data → the mechanic reads the struct. Nothing SZ-specific in C literal form beyond a default.
+- **Until extraction, values are guesses.** That is fine for the state machines (which the tests pin) but not
+  for fidelity; expect to revisit every rate and window once the real numbers are pulled.
+
+So: build the *logic* now (tested), keep the *numbers* in data, and plan the extraction pass.
 
 ## Phases
 
