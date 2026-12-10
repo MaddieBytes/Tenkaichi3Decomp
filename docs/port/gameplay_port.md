@@ -126,6 +126,20 @@ pressed Revenge with enough skill is a **Revenge** (spends the skill). `Bt3Count
 **Nothing is wired** (needs a running fight). Revenge requires the game's skill count read; Super needs the
 incoming hit's frames-to-impact, as Perception does.
 
+## Mechanic 4: High-Speed Evasion / Step-in Sway
+
+The dodges (official guide): **High-Speed Evasion** — press `[R1]` right before some attacks, evading and
+opening a counter; **Step-in Sway** — press `[X]` then `[R1]`, an attack evasion. (Step / Short Dash `[X]`
+alone is movement, tracked as an input in the checklist, not here.)
+
+Decision, pure and tested: `port/src/bt3_evasion.c` — `Bt3Evasion_Evaluate(params, input)` returns none /
+**High-Speed** / **Step-in Sway**. The X-then-R1 sequence (a Step within `stepLinkWindow`) wins; otherwise a
+timed R1 inside `evadeWindow` of the incoming hit is a High-Speed Evasion. `Bt3EvasionParams` holds the
+numbers (placeholders until SZ's data). Tested by `port/tests/evasion`.
+
+**Nothing is wired** (needs a running fight). The frame counters (`framesSinceStep`, `framesToImpact`) are the
+same kind the Perception/counter logic uses, so a single battle-side input eventually feeds all of them.
+
 ## The R-item catalog (the mapping, started)
 
 The 17 SZ accepted inputs already mapped live in `port/src/bt3_training.c` (`kInputTable`) and are the
