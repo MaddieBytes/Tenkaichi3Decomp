@@ -21,6 +21,30 @@ judgment and a test, so "does it work" is answered by the harness before any fig
 | Guard / guard crush | guard kinds 1..4, guard results, `Bt3Training_ObserveGuardCrash` | exists |
 | Ki blasts / supers | actions 0xAE..0xB3 blasts, technique actions | exists |
 
+## Mechanic 1: Sparking Mode (on BT3 Max Power)
+
+BT3 already has the skeleton (`btl_char_member.c`, `btl_act_c.c:653`):
+
+- Gauge `maxPower` 0..30000 (member gauge +0x1C), `BtlMember_Add/Sub/IsMaxPowerFull/Empty`.
+- **Entry** — hold ki charge (action 0x37): full ki plus a blast stock feeds the gauge; when it fills,
+  one blast stock (100000) is spent, **flag 6** (powered-up mode) is held, animation 0x36 plays.
+- **While flag 6**: technique slot 4 is usable (`btl_act_j.c:531`), and a rush combo can end in a
+  technique finisher (`btl_act_j.c:88`). Visual: `BtlFx_UpdatePowerUpLook`.
+- Direct setter: `BtlCtrl_SetMaxPower(player, on)` (ki 100000, maxPower 30000, flag 6).
+
+That is close to SZ Sparking ("hold Ki Charge until the blue meter fills"). What SZ adds, and what the
+port would change:
+
+- **Fill** — SZ's Sparking gauge also fills from dealing and taking damage, not only charging.
+- **Unlocks** — SZ Sparking grants abilities beyond BT3's slot 4 / finisher (Sparking combo, enhanced
+  movement and blasts). These are engine-side and are the remaining design work.
+- **Drain/exit** — maxPower is a timer; when it empties flag 6 drops. Keep BT3's exit.
+
+Pure, testable first: `port/src/bt3_sparking.c` — a gauge/state model (fill from charge + combat events,
+enter when full with a stock, drain while active, exit at 0) with tunable constants. It is the decision the
+wiring will drive through `Bt3Ctrl`/`BtlMember` (AddMaxPower / SetMaxPower), not a reimplementation of the
+engine. Exact SZ rates are placeholders to tune; the state machine is what is tested.
+
 ## The R-item catalog (the mapping, started)
 
 The 17 SZ accepted inputs already mapped live in `port/src/bt3_training.c` (`kInputTable`) and are the
