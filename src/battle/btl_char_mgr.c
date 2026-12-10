@@ -12,7 +12,6 @@
 #include "bt3_gameplay_rules.h"
 #include "bt3_training.h"
 #include "bt3_training_menu.h"
-#include "bt3_sparking.h"
 extern int Port_NetSession(void);
 extern int Port_NetActive(void);
 extern int Port_Setting(const char *name, int def);
@@ -1335,9 +1334,6 @@ void BtlChar_AllocAll(s32 count) {
             Bt3Training_BeginMatch(&cfg);
         }
     }
-    /* Sparking Mode (port/src/bt3_sparking.c): the SZ delta over BT3's charge-only fill (combat also fills the
-       gauge). Offline only; BT3 already owns the gauge, entry, drain and exit. */
-    Bt3Sparking_SetEnabled(!Port_NetSession() && !Port_NetActive() && Port_Setting("sparking_mode", 0) != 0);
 #endif
 }
 

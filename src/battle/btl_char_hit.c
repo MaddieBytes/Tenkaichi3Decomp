@@ -4,9 +4,7 @@
 #include "bt3_zcounter2.h"
 #include "bt3_gameplay_rules.h"
 #include "bt3_training.h"
-#include "bt3_sparking.h"
 extern s32 Battle_GetHumanSide(void);
-extern void BtlMember_AddMaxPower(HitChr *chr, s32 amount);
 #endif
 
 /* Fighter hit resolution, 0x1C7B30-0x1CA6D0. The frame flow and the structures are in battle/btl_char_hit.h.
@@ -1090,12 +1088,6 @@ void BtlHit_TestHit(HitChr *chr) {
                        (guard kind mismatch, or from behind). A guard that held would have gone through
                        BtlHit_CheckGuard above, not here. */
                     if (BtlColl_IsGuarding(opp)) Bt3Training_ObserveGuardCrash(opp);
-                }
-                /* Sparking Mode (port/src/bt3_sparking.c): combat fills the gauge, the SZ delta over BT3's
-                   charge-only fill. The attacker's and the defender's own gauges. */
-                if (Bt3Sparking_Enabled()) {
-                    BtlMember_AddMaxPower(chr, BT3_SPARK_FILL_HIT);
-                    BtlMember_AddMaxPower(opp, BT3_SPARK_FILL_TAKEN);
                 }
 #endif
             }

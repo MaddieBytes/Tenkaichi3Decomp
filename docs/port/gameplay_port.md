@@ -32,26 +32,28 @@ BT3 already has the skeleton (`btl_char_member.c`, `btl_act_c.c:653`):
   technique finisher (`btl_act_j.c:88`). Visual: `BtlFx_UpdatePowerUpLook`.
 - Direct setter: `BtlCtrl_SetMaxPower(player, on)` (ki 100000, maxPower 30000, flag 6).
 
-That is close to SZ Sparking ("hold Ki Charge until the blue meter fills"). What SZ adds, and what the
-port would change:
+That matches SZ: Sparking Mode is entered by **holding Ki Charge until the Ki gauge is maxed, then filling
+the Sparking gauge**; it needs at least **1 skill gauge**. (Sources: the official Bandai Namco guides,
+"The Beginner's Guide" and "Combos and Features".) The **Ki** gauge also charges slightly from
+hand-to-hand combos; the **Sparking** gauge itself is charge-only. Ki drains as you dash and use Ki Blasts /
+Super Attacks.
 
-- **Fill** — SZ's Sparking gauge also fills from dealing and taking damage, not only charging.
-- **Unlocks** — SZ Sparking grants abilities beyond BT3's slot 4 / finisher (Sparking combo, enhanced
-  movement and blasts). These are engine-side and are the remaining design work.
-- **Drain/exit** — maxPower is a timer; when it empties flag 6 drops. Keep BT3's exit.
+What the port changes:
 
-Pure, testable first: `port/src/bt3_sparking.c` — a gauge/state model (fill from charge + combat events,
-enter when full with a stock, drain while active, exit at 0) with tunable constants. It is the decision the
-wiring will drive through `Bt3Ctrl`/`BtlMember` (AddMaxPower / SetMaxPower), not a reimplementation of the
-engine. Exact SZ rates are placeholders to tune; the state machine is what is tested.
+- **Fill** — none needed: BT3 already fills by charging, like SZ. (Combat fills **Ki**, not the Sparking
+gauge; that is a separate gauge.) The correction that was tried first — combat filling the Sparking gauge —
+is *not* SZ and was reverted.
+- **Cost** — SZ needs 1 skill gauge; BT3 spends one blast stock. Map one to the other (a later step).
+- **Unlocks/exit** — SZ Sparking grants the **Ultimate Blast** (ends Sparking), **unguardable attacks**, a
+**longer rush**, **super movement**, and **ki-blast stun immunity**; it drains over time. BT3 gives slot 4
+and a rush finisher. The SZ unlocks are the real remaining work (engine-side). BT3's per-frame drain and
+flag-6 exit (`BtlAct_UpdateGauges`) already match the "drains, then ends".
 
-**Wired (combat fill):** BT3 already runs the whole state itself (charge fill, flag 6 entry spending a stock,
-per-frame drain and exit in `BtlAct_UpdateGauges`), so the model mirrors it and is not re-driven. The one SZ
-delta wired is **combat fills the gauge**: in `btl_char_hit.c`, a landed hit adds `BT3_SPARK_FILL_HIT` to the
-attacker and `BT3_SPARK_FILL_TAKEN` to the defender, gated by the `sparking_mode` setting (off by default,
-offline only, set at the roster allocation in `btl_char_mgr.c`). Remaining: entering automatically when the
-gauge is full without charging (BT3 only enters inside the charge action, which also plays the animation and
-fx), and the SZ unlocks beyond BT3's slot 4 / rush finisher. Not verified in a played fight.
+Pure model: `port/src/bt3_sparking.c` — a gauge/state machine that fills by charging only, enters when full
+with a skill point / stock, drains while active and exits at 0, with tunable constants. Tested by
+`port/tests/sparking`. It is the decision a future faithful wiring drives (AddMaxPower / SetMaxPower); it does
+not reimplement the engine. **Nothing is wired yet** — the earlier combat-fill wiring was removed. Remaining:
+map the 1-skill-gauge requirement, and the SZ unlocks.
 
 ## The R-item catalog (the mapping, started)
 

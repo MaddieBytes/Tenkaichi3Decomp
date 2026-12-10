@@ -1,11 +1,17 @@
 #ifndef BT3_SPARKING_H
 #define BT3_SPARKING_H
 
-/* Sparking Mode gauge and state, the pure decision that drives BT3's Max Power. BT3 already enters a
- * powered-up mode (flag 6) when its +0x1C gauge fills by charging; see docs/port/gameplay_port.md
- * "Mechanic 1". This models SZ's Sparking: the gauge also fills from combat, the mode drains over
- * time, and it needs a blast stock. The numbers are placeholders to tune; the state machine is what
- * the tests pin. Pure: no game memory. Wiring drives BtlMember_AddMaxPower / BtlCtrl_SetMaxPower. */
+/* Sparking Mode gauge and state. SZ's real rules (official beginner guide, guides):
+ *   - The Ki gauge fills by charging and slightly by landing hand-to-hand combos.
+ *   - The Sparking gauge is filled by CHARGING (hold Ki Charge) once the Ki gauge is maxed; it is
+ *     not filled by combat. Entering Sparking also needs at least one skill point.
+ *   - Sparking drains over time and ends on depletion or after the Ultimate Blast; it unlocks the
+ *     Ultimate Blast, unguardable attacks, a longer rush, super movement and ki-blast stun immunity.
+ * BT3's Max Power already matches the shape: hold charge (action 0x37) to fill the 0..30000 gauge,
+ * then flag 6 (powered-up) on the spend. See docs/port/gameplay_port.md "Mechanic 1". This models the
+ * gauge/enter/drain decision; the combo->Ki fill is a separate gauge and not modelled here.
+ *
+ * Pure: no game memory. Numbers are placeholders to tune; the state machine is what the tests pin. */
 
 #include <stdint.h>
 
@@ -13,13 +19,10 @@
 extern "C" {
 #endif
 
-/* BT3's +0x1C gauge is 0..30000 (btl_char_member.h:18); the rest are tunable rates. */
 enum {
-    BT3_SPARK_MAX         = 30000, /* the full gauge, as BT3's maxPower */
-    BT3_SPARK_FILL_CHARGE = 100,   /* per frame holding ki charge */
-    BT3_SPARK_FILL_HIT    = 500,   /* per hit landed */
-    BT3_SPARK_FILL_TAKEN  = 250,   /* per hit taken */
-    BT3_SPARK_DRAIN       = 30     /* per frame while active (30000 / 30 = 1000 frames) */
+    BT3_SPARK_MAX          = 30000, /* the full gauge, as BT3's maxPower */
+    BT3_SPARK_FILL_CHARGE  = 100,   /* per frame holding ki charge */
+    BT3_SPARK_DRAIN        = 30     /* per frame while active (30000 / 30 = 1000 frames) */
 };
 
 typedef struct Bt3Sparking {
@@ -29,17 +32,12 @@ typedef struct Bt3Sparking {
 
 void Bt3Sparking_Reset(Bt3Sparking *s);
 
-/* One frame. chargeHeld = ki charge held this frame; hitsDealt / hitsTaken = hits this frame;
- * hasStock = a blast stock is available to start Sparking. Returns active (1/0). Pure. */
-int Bt3Sparking_Update(Bt3Sparking *s, int chargeHeld, int hitsDealt, int hitsTaken, int hasStock);
+/* One frame. chargeHeld = ki charge held; hasStock = a skill point / blast stock is available to
+ * enter Sparking. Returns active (1/0). Pure. */
+int Bt3Sparking_Update(Bt3Sparking *s, int chargeHeld, int hasStock);
 
 int Bt3Sparking_Active(const Bt3Sparking *s);
 int Bt3Sparking_Gauge(const Bt3Sparking *s);
-
-/* Enables the combat-fill wiring (the SZ delta over BT3's charge-only fill). Set once at match
- * start from the sparking_mode setting; BT3 already owns the gauge, entry, drain and exit. */
-void Bt3Sparking_SetEnabled(int on);
-int Bt3Sparking_Enabled(void);
 
 #ifdef __cplusplus
 }
