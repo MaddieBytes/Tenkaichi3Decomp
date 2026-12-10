@@ -23,6 +23,10 @@ int Bt3TrainingMenu_DrillCount(void);
  * null out. Pure. */
 int Bt3TrainingMenu_GetDrill(int id, struct Bt3TrainingConfig *out);
 
+/* A short display name for drill `id` (for the settings window), or "" for an
+ * unknown id. Pure; the string is static. */
+const char *Bt3TrainingMenu_DrillName(int id);
+
 /* The drill the menu chose for the battle it is about to launch; -1 = none.
  * SetPending(-1) clears it. */
 void Bt3TrainingMenu_SetPending(int id);

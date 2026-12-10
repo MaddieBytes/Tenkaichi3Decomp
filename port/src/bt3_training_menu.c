@@ -27,10 +27,24 @@ static const struct Bt3TrainingConfig kDrills[] = {
 
 #define DRILL_COUNT ((int)(sizeof kDrills / sizeof kDrills[0]))
 
+/* Display names, same order as kDrills (for the settings window). */
+static const char *const kDrillNames[] = {
+    "Free play",
+    "Guard practice",
+    "Vanish practice",
+    "Ki blast practice",
+    "Timed guard (Z-Counter)",
+};
+
 static int sPending = -1;
 
 int Bt3TrainingMenu_DrillCount(void) {
     return DRILL_COUNT;
+}
+
+const char *Bt3TrainingMenu_DrillName(int id) {
+    if (id < 0 || id >= DRILL_COUNT) return "";
+    return kDrillNames[id];
 }
 
 int Bt3TrainingMenu_GetDrill(int id, struct Bt3TrainingConfig *out) {

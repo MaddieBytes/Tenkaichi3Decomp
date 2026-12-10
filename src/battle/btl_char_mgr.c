@@ -1327,12 +1327,10 @@ void BtlChar_AllocAll(s32 count) {
         if (Bt3TrainingMenu_Take(&cfg)) {
             Bt3Training_BeginMatch(&cfg);
         } else if (Battle_GetMode() == BTL_MODE_TRAINING) {
-            cfg.target_input = 0;
-            cfg.want_judgments = ~0u;
-            cfg.dummy = BT3_DUMMY_IDLE;
-            cfg.auto_recover = 1;
-            cfg.time_limit_frames = 0;
-            cfg.success_window_frames = 0;
+            /* Free practice (mode 6): the drill chosen in the settings window (drill 0 = free play). */
+            if (!Bt3TrainingMenu_GetDrill(Port_Setting("training_drill", 0), &cfg)) {
+                Bt3TrainingMenu_GetDrill(0, &cfg);
+            }
             Bt3Training_BeginMatch(&cfg);
         }
     }

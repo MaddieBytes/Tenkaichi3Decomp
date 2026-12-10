@@ -2022,6 +2022,39 @@ static void tech_tab(void) {
     ImGui::PopStyleColor();
 }
 
+extern "C" int Bt3TrainingMenu_DrillCount(void);
+extern "C" const char *Bt3TrainingMenu_DrillName(int id);
+
+static void training_tab(void) {
+    ImGui::TextWrapped("Practice drills for training battles. The harness watches the drill's input and outcome, and can "
+                       "make the opponent attack, guard or vanish. Offline only.");
+    ImGui::Spacing();
+    bool h = Port_Setting("training_harness", 0) != 0;
+    if (ImGui::Checkbox("Drills in Ultimate Training lessons", &h)) {
+        Port_SettingSave("training_harness", h);
+        Port_SettingsWrite();
+    }
+    ImGui::SetItemTooltip("Ultimate Training's lesson battles carry a practice drill. Until this is on, those lessons\n"
+                          "play as the game's own.");
+    ImGui::Spacing();
+    int drill = Port_Setting("training_drill", 0);
+    int n = Bt3TrainingMenu_DrillCount();
+    if (drill < 0 || drill >= n) {
+        drill = 0;
+    }
+    if (ImGui::BeginCombo("Free-practice drill", Bt3TrainingMenu_DrillName(drill))) {
+        for (int i = 0; i < n; i++) {
+            if (ImGui::Selectable(Bt3TrainingMenu_DrillName(i), i == drill)) {
+                Port_SettingSave("training_drill", i);
+                Port_SettingsWrite();
+            }
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SetItemTooltip("The drill the free-practice battle runs. Each drill sets the input to practise, what the\n"
+                          "opponent does, and the timing.");
+}
+
 static void cheats_tab(void) {
     {
         int speed = Port_GameSpeed();
@@ -2402,6 +2435,7 @@ static void build(void) {
             if (tab("Online", 7)) { online_tab(); ImGui::EndTabItem(); }
             if (tab("Mods", 8)) { ModsUi_Tab(); ImGui::EndTabItem(); }
             if (tab("Tech", 9)) { tech_tab(); ImGui::EndTabItem(); }
+            if (tab("Training", 10)) { training_tab(); ImGui::EndTabItem(); }
             { // the window as wide as its row of tabs needs, at the menu's size (all in sight, none squeezed)
                 ImGuiTabBar *bar = ImGui::GetCurrentContext()->CurrentTabBar;
                 ImGuiWindow *win = ImGui::FindWindowByName("Settings"); // (the tabs' content is a child: the window itself)

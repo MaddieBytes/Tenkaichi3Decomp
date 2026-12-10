@@ -17,16 +17,19 @@ static void test_catalog(void) {
     int n = Bt3TrainingMenu_DrillCount();
 
     CHECK(n >= 1);
-    /* Every catalog entry is a valid drill. */
+    /* Every catalog entry is a valid drill, and has a non-empty name. */
     for (int i = 0; i < n; i++) {
         memset(&cfg, 0xAA, sizeof cfg); /* poison */
         CHECK(Bt3TrainingMenu_GetDrill(i, &cfg) == 1);
         CHECK(cfg.target_input < (1u << BT3_TRAIN_COUNT));
+        CHECK(Bt3TrainingMenu_DrillName(i) != NULL && Bt3TrainingMenu_DrillName(i)[0] != '\0');
     }
-    /* Out of range. */
+    /* Out of range, including the name. */
     CHECK(Bt3TrainingMenu_GetDrill(-1, &cfg) == 0);
     CHECK(Bt3TrainingMenu_GetDrill(n, &cfg) == 0);
     CHECK(Bt3TrainingMenu_GetDrill(0, NULL) == 0);
+    CHECK(Bt3TrainingMenu_DrillName(-1)[0] == '\0');
+    CHECK(Bt3TrainingMenu_DrillName(n)[0] == '\0');
     /* Drill 0 is free play: no target input. */
     CHECK(Bt3TrainingMenu_GetDrill(0, &cfg) == 1 && cfg.target_input == 0);
 }

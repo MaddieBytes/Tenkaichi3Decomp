@@ -4748,6 +4748,9 @@ mode is a sandbox with a judgment layer; its own headers (WistfulHopes/SparkingZ
   (`Train_Leave`, a mode-5 battle) to the battle start (`BtlChar_AllocAll`). Source-defined catalog; gated by the
   `training_harness` setting so Ultimate Training is unchanged until turned on. All source (the port compiles the
   menu's C; the PS2 asm is untouched). Remaining: per-lesson mapping and SZ lesson text (font packs).
+- **Settings window.** A **Training** tab in the F1 window (`port/src/gs/ui.cpp`, tab 10): the `training_harness`
+  toggle and a "Free-practice drill" picker (`training_drill`, read at the mode-6 battle start; drill names from
+  `Bt3TrainingMenu_DrillName`).
 - **Checked.** `port/tests/training/test_training.c` (pure logic) and `test_training_e2e.c` (the whole harness
   through `Bt3Training_Tick` on a fake fighter-memory fixture at the real offsets), both under ASan/UBSan. The
   module and the three wired files compile with the project's real flags (`-m32 -std=gnu89`/`gnu99` plus

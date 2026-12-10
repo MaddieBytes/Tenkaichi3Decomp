@@ -204,8 +204,15 @@ battle sets free play (drill 0).
 screen), not from source; custom SZ names need that text authored. Until then, the list shows BT3's
 own lesson text.
 
+### Settings window (Training tab)
+
+The F1 window has a **Training** tab (`port/src/gs/ui.cpp`, tab 10): a `training_harness` checkbox (drills
+in Ultimate Training lessons) and a **Free-practice drill** picker (`training_drill`). The picker reads the
+catalog through `Bt3TrainingMenu_DrillCount` / `Bt3TrainingMenu_DrillName`; the mode-6 battle start reads
+`training_drill` through `Bt3TrainingMenu_GetDrill`.
+
 ### Not yet done
 
-The drill selection UI (choosing a target input, dummy behaviour, timing window) has no surface yet;
-free play runs the harness with no drill. The per-lesson drill mapping and the SZ lesson text are the
-next content steps. Inert until the roadmap's headless-simulation stage runs a controllable battle.
+The per-lesson drill mapping (which lesson runs which drill) and the SZ lesson text are the next content
+steps; for now a lesson battle uses free play and the Free-practice drill covers mode 6. Inert until the
+roadmap's headless-simulation stage runs a controllable battle.

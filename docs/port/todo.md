@@ -22,8 +22,10 @@ The harness is ported and wired (docs/systems/training.md, docs/port/README.md
    mode-44 lesson hand-off (`Train_Leave`) to the mode-5 lesson battle (`BtlChar_AllocAll`), source-defined
    catalog. Gated by the `training_harness` setting. Remaining: the per-lesson drill mapping (needs lesson
    content), the SZ lesson text/names (font/text packs, not source), and the settings toggle.
-4. **Training settings tab.** A "Training" tab in the F1 window (`port/src/gs/ui.cpp`, tabs 0-9 today):
-   the `training_harness` toggle, and a drill picker for free play. Fills `Bt3TrainingConfig`.
+4. **Training settings tab.** DONE (2026-12-10): a "Training" tab in the F1 window (`port/src/gs/ui.cpp`,
+   tab 10): the `training_harness` toggle (drills in Ultimate Training lessons) and a "Free-practice drill"
+   picker (`training_drill`, read at the mode-6 battle start). Drill names come from the catalog
+   (`Bt3TrainingMenu_DrillName`).
 5. **Per-mechanic judgment tests.** As each mechanic lands, add its input to the acceptance
    catalog and a judgment test proving the input produced the right judgment.
 6. **Verify in a live battle.** Blocked on roadmap stage 2 (a controllable fight); the port
