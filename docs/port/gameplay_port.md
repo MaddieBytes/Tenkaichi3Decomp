@@ -123,6 +123,18 @@ Sparkling ZERO's numbers — damage, timings, gauge fill/drain rates, window len
 move table — are **variables inside UE5 Blueprints and data assets**, not code we can read like BT3's. To
 match SZ exactly we will have to **pull those variables out of the game**. Design with that in mind:
 
+### Characters are data + Blueprints
+
+From the mod project's headers, an SZ character is not one struct: `FCharaReaderLoadData`
+(`Source/SS/Public/CharaReaderLoadData.h`) holds an `FKoratCharacterDataList` (which itself is just an
+`FName Key`), a costume, an item list, and **soft class / instance pointers** — the per-character Blueprint
+classes and objects (`ASSCharacter`). So a character is a **DataTable row (keyed by that `FName`) plus
+per-character Blueprint(s)**; its stats and move references are in the data tables, its logic/animations in
+the Blueprint. To see the full shape concretely, **study a new-character mod** (Nexus / the modding Discord)
+or dump a character's DataTable row + Blueprint with UAssetAPI. The port's per-character data should mirror
+this: a key, stats and a move table, loaded as data (not hardcoded), extracted from SZ. The SDK headers under
+`Source/SS/Public` (`EKoratCharacter*`, `EKoratAction*`, `Ess*`) are the first stop for names and shapes.
+
 - **Every SZ-derived parameter is data, never hardcoded.** Put them in a parameter struct / table per
   mechanic (defaults are placeholders now), so extracted values drop in without touching the logic. The
   Sparking rates (`bt3_sparking.c`) and drill windows are placeholders for exactly this reason.

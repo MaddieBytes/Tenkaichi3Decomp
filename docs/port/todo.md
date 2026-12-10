@@ -62,6 +62,18 @@ verified button/command wiring and timing windows.
 4. Menus and everything around the fight.
 5. Netplay: much already built (lobbies, tournaments, spectators).
 
+## SZ data extraction (research, not started)
+
+SZ's numbers and per-character move tables are UE5 Blueprint/data-asset variables, not source (see
+`docs/port/gameplay_port.md` "Data"). A character is an `FKoratCharacterDataList` (an `FName` key) +
+DataTable row + per-character Blueprint (`ASSCharacter`), loaded via `FCharaReaderLoadData`. Next:
+- Study a **new-character mod** (Nexus / modding Discord) to see a character's definition in full, or
+  dump a character's DataTable row + Blueprint with UAssetAPI / FModel.
+- Use the mod project's `Source/SS/Public` headers (`EKoratCharacter*`, `EKoratAction*`, `Ess*`) for names
+  and shapes.
+- Build the params/data layer (`Bt3SparkingParams` is the template) so extracted values drop in without
+  touching logic.
+
 ## Stale docs to refresh
 
 - `docs/open_questions.md`: its "Not started" list is out of date (renderer, sound and the
