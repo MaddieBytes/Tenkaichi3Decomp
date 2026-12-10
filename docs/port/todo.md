@@ -18,14 +18,17 @@ The harness is ported and wired (docs/systems/training.md, docs/port/README.md
    limited to the level -1 dummy. Attacks pulse rush, guards hold guard, vanish pulses guard + left. Direct
    pad control, not the AI action scripts (those roll; a drill needs a deterministic opponent).
    **Follow-up (step 2):** the AI choosing mechanics by its rule/action layer (probabilistic) is separate.
-3. **Drill-selection UI.** A "Training" tab in the F1 window (`port/src/gs/ui.cpp`, tabs 0-9
-   today) to set target input, dummy behaviour, timing window and auto-recover; it fills
-   `Bt3TrainingConfig`. Today training runs free play (target input 0).
-4. **Per-mechanic judgment tests.** As each mechanic lands, add its input to the acceptance
+3. **Training menu plumbing.** DONE (2026-12-10): `port/src/bt3_training_menu.c` carries a drill from the
+   mode-44 lesson hand-off (`Train_Leave`) to the mode-5 lesson battle (`BtlChar_AllocAll`), source-defined
+   catalog. Gated by the `training_harness` setting. Remaining: the per-lesson drill mapping (needs lesson
+   content), the SZ lesson text/names (font/text packs, not source), and the settings toggle.
+4. **Training settings tab.** A "Training" tab in the F1 window (`port/src/gs/ui.cpp`, tabs 0-9 today):
+   the `training_harness` toggle, and a drill picker for free play. Fills `Bt3TrainingConfig`.
+5. **Per-mechanic judgment tests.** As each mechanic lands, add its input to the acceptance
    catalog and a judgment test proving the input produced the right judgment.
-5. **Verify in a live battle.** Blocked on roadmap stage 2 (a controllable fight); the port
+6. **Verify in a live battle.** Blocked on roadmap stage 2 (a controllable fight); the port
    also cannot be linked on this machine (no 32-bit libgcc), so only compile-checked.
-6. **Step 2: AI chooses mechanics via its rule/action layer.** Probabilistic (the AI picks among
+7. **Step 2: AI chooses mechanics via its rule/action layer.** Probabilistic (the AI picks among
    options), unlike the deterministic drill controller above. Needs the disc's AI act table for the
    fixed-step action ids, or a rule-set extension. A live-opponent feature, not a drill.
 

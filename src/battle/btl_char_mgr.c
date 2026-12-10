@@ -11,6 +11,7 @@
 #include "bt3_zcounter2.h"
 #include "bt3_gameplay_rules.h"
 #include "bt3_training.h"
+#include "bt3_training_menu.h"
 extern int Port_NetSession(void);
 extern int Port_NetActive(void);
 extern int Port_Setting(const char *name, int def);
@@ -1316,18 +1317,24 @@ void BtlChar_AllocAll(s32 count) {
             Bt3Gameplay_BeginMatch(&rules, BT3_GAMEPLAY_OFFLINE);
         }
     }
-    /* Training harness (port/src/bt3_training.c): on for a training battle only (mode 6), never online or in a
-       replay. Free play = no drill: judgment tracking and gauge recovery, which a drill configures later. */
+    /* Training harness (port/src/bt3_training.c): a drill carried across from the training menu (mode 44, a
+       mode-5 lesson) or, failing that, free play in the dedicated practice battle (mode 6). Never online or in a
+       replay. Free play = no drill: judgment tracking and gauge recovery. */
     Bt3Training_EndMatch();
-    if (!Port_NetSession() && !Port_NetActive() && Battle_GetMode() == BTL_MODE_TRAINING) {
+    if (!Port_NetSession() && !Port_NetActive()) {
         struct Bt3TrainingConfig cfg;
-        cfg.target_input = 0;
-        cfg.want_judgments = ~0u;
-        cfg.dummy = BT3_DUMMY_IDLE;
-        cfg.auto_recover = 1;
-        cfg.time_limit_frames = 0;
-        cfg.success_window_frames = 0;
-        Bt3Training_BeginMatch(&cfg);
+
+        if (Bt3TrainingMenu_Take(&cfg)) {
+            Bt3Training_BeginMatch(&cfg);
+        } else if (Battle_GetMode() == BTL_MODE_TRAINING) {
+            cfg.target_input = 0;
+            cfg.want_judgments = ~0u;
+            cfg.dummy = BT3_DUMMY_IDLE;
+            cfg.auto_recover = 1;
+            cfg.time_limit_frames = 0;
+            cfg.success_window_frames = 0;
+            Bt3Training_BeginMatch(&cfg);
+        }
     }
 #endif
 }

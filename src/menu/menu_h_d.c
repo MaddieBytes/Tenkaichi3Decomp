@@ -5,6 +5,8 @@
 #ifdef PORT
 extern void Port_MenuPage(int screen); /* port/src/gs_marker.c: widescreen menus */
 extern void Port_MenuFill(int on);
+extern int Port_Setting(const char *name, int def);
+#include "bt3_training_menu.h"
 #endif
 
 Train *gTrain = NULL; /* 0x3B4BA8 */
@@ -1257,6 +1259,9 @@ void Train_Leave(void) {
     if (gTrain->result != 1) {
         return;
     }
+#ifdef PORT
+    Bt3TrainingMenu_SetPending(-1); /* clear any stale drill before choosing */
+#endif
     flags = Train_FindLesson()->flags;
     if (flags & TRAIN_LESSON_BATTLE) {
         s32 tbl[8][3] = {
@@ -1300,6 +1305,13 @@ void Train_Leave(void) {
         }
         BattleSetup_Finish();
         TRAIN_PROG->flags |= MPTRAIN_BATTLE;
+#ifdef PORT
+        /* Carry a training drill to the mode-5 lesson battle. Per-lesson mapping is a later step, so this sets
+           free play for now; the setting keeps Ultimate Training unchanged until it is turned on. */
+        if (Port_Setting("training_harness", 0)) {
+            Bt3TrainingMenu_SetPending(0);
+        }
+#endif
     }
     if (TRAIN_IS_TUTORIAL(flags)) {
         s32 index = Train_FindLessonIndex();

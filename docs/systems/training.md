@@ -184,8 +184,28 @@ by its rule/action layer is a separate, later step.
 - Assumes the AI side has parameters (`BtlObj_Get(side)->param`), true of any playable character;
 without them `BtlAiMgr_Update` skips the side and the driver is not reached.
 
+### Menu plumbing (mode 44 "Ultimate Training")
+
+The lesson battle hand-off is `Train_Leave` (`src/menu/menu_h_d.c`): for a `TRAIN_LESSON_BATTLE`
+lesson it sets up a **mode-5** battle (not mode 6). `port/src/bt3_training_menu.c` carries a drill
+across that boundary: the menu sets a pending drill (`Bt3TrainingMenu_SetPending`), and the battle
+start (`BtlChar_AllocAll`, `src/battle/btl_char_mgr.c`) takes it (`Bt3TrainingMenu_Take`) and calls
+`Bt3Training_BeginMatch`. The catalog is source (`kDrills`): free play, guard, vanish, ki blast, and
+a timed guard, each a `Bt3TrainingConfig`.
+
+- Gated by the `training_harness` setting, so Ultimate Training is unchanged until it is turned on
+(the Training tab will expose it). Mode-6 free practice stays always-on as before.
+- All of this is source edit, not pack or memory work: the port compiles the C of the menu
+(`INCLUDE_ASM` is neutralised and the `#if 0` C is enabled), so the matching PS2 build's asm is
+untouched.
+- Which lesson runs which drill is a later step (it needs the lesson content). For now a lesson
+battle sets free play (drill 0).
+- Lesson **names and descriptions** are drawn from the font/text packs (sections 16/17 of the
+screen), not from source; custom SZ names need that text authored. Until then, the list shows BT3's
+own lesson text.
+
 ### Not yet done
 
 The drill selection UI (choosing a target input, dummy behaviour, timing window) has no surface yet;
-free play runs the harness with no drill. Inert until the roadmap's headless-simulation stage runs a
-controllable battle.
+free play runs the harness with no drill. The per-lesson drill mapping and the SZ lesson text are the
+next content steps. Inert until the roadmap's headless-simulation stage runs a controllable battle.

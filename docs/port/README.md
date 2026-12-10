@@ -4744,6 +4744,10 @@ mode is a sandbox with a judgment layer; its own headers (WistfulHopes/SparkingZ
   the drill repeats. Not limited to the level -1 dummy. Attack pulses rush, guard holds guard, vanish pulses
   guard + left. Direct pad control, not the AI action scripts (those roll, `docs/systems/ai.md`; a drill needs a
   deterministic opponent). This is step 1; the AI choosing mechanics by its rule/action layer is step 2.
+- **Menu plumbing.** `port/src/bt3_training_menu.c` carries a drill across the mode-44 lesson hand-off
+  (`Train_Leave`, a mode-5 battle) to the battle start (`BtlChar_AllocAll`). Source-defined catalog; gated by the
+  `training_harness` setting so Ultimate Training is unchanged until turned on. All source (the port compiles the
+  menu's C; the PS2 asm is untouched). Remaining: per-lesson mapping and SZ lesson text (font packs).
 - **Checked.** `port/tests/training/test_training.c` (pure logic) and `test_training_e2e.c` (the whole harness
   through `Bt3Training_Tick` on a fake fighter-memory fixture at the real offsets), both under ASan/UBSan. The
   module and the three wired files compile with the project's real flags (`-m32 -std=gnu89`/`gnu99` plus
