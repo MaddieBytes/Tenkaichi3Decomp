@@ -39,6 +39,30 @@ marks what is portable, what needs data extraction, and what is SZ-only. Grounde
 - **Player cards / emotes / titles.** Small, cosmetic; needs some data + UI.
 - **Mode-select menu restyle.** UI-only; lower risk.
 
+## Battle HUD (SZ layout) — the chosen next step
+
+SZ's fight HUD shows: **HP bars** (coloured, the count in a corner), the **Ki** gauge, the **Sparking** gauge
+(filled by charging), the **Skill Count** (blue bars), character portraits, and an **attack panel** (hold
+R2 shows the active character's moves/commands/costs). BT3's HUD differs (health/ki/blast gauges, no Sparking
+or skill display).
+
+Where it plugs into the port:
+- **The seam exists.** `hud_layout` / `Port_HudLayout()` (`port/src/gs/gs_draw.c`, F1 > UI "HUD Style") already
+  selects HUD variants; `port/src/fight_panels.c` already reads each fighter's gauges (health, ki, blast) at
+  their offsets for the widescreen side panels (read-only, safe online), and `src/battle/hud_b.c` uses the
+  layout too.
+- **The display model is done and tested:** `port/src/bt3_hud.c` (`Bt3Hud_Display`) turns raw gauges into what
+  a layout draws — `healthBarsFull` + `healthPermille`, `kiPermille`, `sparkingPermille`, `sparkingReady`, and
+  `skillCount` (blast / 100000). Numbers are `Bt3HudParams` (BT3's maxima; SZ's hues are a drawing concern).
+  Tested by `port/tests/hud`.
+- **Drawing is the next step** (needs a build): extend `fight_panels` to read the Sparking gauge (`maxPower`,
+  member gauge +0x1C) and blast stocks into the copy, then draw the SZ layout in `fight_panels_ui.cpp` / the
+  HUD, gated by a new `hud_layout` style. The attack panel already has a working external precedent in
+  BT3-SparkingControls (it reads the game's move table).
+
+So the HUD now has its data model (pure, tested) and a clear integration point; the pixels are the remaining,
+build-dependent work.
+
 ## Recommendation
 
 The **battle HUD** is the highest-value next step that "ports SZ stuff" visibly and reuses the Sparking /
