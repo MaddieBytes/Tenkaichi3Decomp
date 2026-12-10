@@ -19,9 +19,10 @@ extern "C" {
 #endif
 
 typedef struct Bt3OffenseParams {
-    int smashCharge; /* frames of held Square for a Smash */
-    int powerCharge; /* frames for a full Power Smash */
-    int maxChain;    /* most Square taps in a Rush Chain (SZ: 4) */
+    int smashCharge;     /* frames of held Square for a Smash */
+    int powerCharge;     /* frames for a full Power Smash */
+    int maxChain;        /* most Square taps in a Rush Chain (SZ: 4) */
+    int followupFrames;  /* how long a follow-up (after a launcher / Assault) stays open */
 } Bt3OffenseParams;
 
 void Bt3Offense_DefaultParams(Bt3OffenseParams *p);
@@ -34,23 +35,32 @@ enum Bt3OffenseAction {
     BT3_OFFENSE_FINISHER,    /* Triangle after a chain: the character's Rush finisher */
     BT3_OFFENSE_LIFT,        /* Square + Up + Triangle */
     BT3_OFFENSE_GRAND_SLASH, /* Square + Down + Triangle */
-    BT3_OFFENSE_ASSAULT      /* X + Square: Vanishing Assault */
+    BT3_OFFENSE_ASSAULT,      /* X + Square: Vanishing Assault */
+    BT3_OFFENSE_VANISHING_ATTACK, /* Triangle after an Assault / launcher: send the opponent */
+    BT3_OFFENSE_LIGHTNING_ATTACK, /* Circle when a follow-up is possible: down to the ground */
+    BT3_OFFENSE_DRAGON_HOMING,    /* X + Square during a follow-up: chase */
+    BT3_OFFENSE_BURST_METEOR,     /* Triangle + Square after a Z-Burst Dash */
+    BT3_OFFENSE_DRAGON_DASH_ATTACK /* Square during a Dragon Dash */
 };
 
 typedef struct Bt3OffenseState {
     int chain;          /* Square taps since the last reset, 0..maxChain */
     int chargeFrames;   /* frames Square has been held */
     int prevSquareHeld; /* last frame's Square, to see press / release / hold */
+    int followup;       /* frames a follow-up stays open; 0 none */
 } Bt3OffenseState;
 
 void Bt3Offense_Reset(Bt3OffenseState *s);
 
 typedef struct Bt3OffenseInput {
-    int squareHeld;    /* Square down this frame */
+    int squareHeld;      /* Square down this frame */
     int trianglePressed;
-    int dashPressed;   /* X pressed this frame */
+    int circlePressed;
+    int dashPressed;     /* X pressed this frame */
     int upHeld;
     int downHeld;
+    int zBurstReady;     /* a Z-Burst Dash just happened (Burst Meteor window) */
+    int dragonDashActive; /* in a Dragon Dash (Square is a Dash Attack) */
 } Bt3OffenseInput;
 
 typedef struct Bt3OffenseResult {

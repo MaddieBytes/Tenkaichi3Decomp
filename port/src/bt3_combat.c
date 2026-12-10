@@ -98,9 +98,12 @@ void Bt3Combat_Update(const Bt3CombatParams *p, Bt3CombatState *st, const Bt3Com
 
         oi.squareHeld = in->squareHeld;
         oi.trianglePressed = in->trianglePressed;
+        oi.circlePressed = in->circlePressed;
         oi.dashPressed = in->dashPressed;
         oi.upHeld = in->upHeld;
         oi.downHeld = in->downHeld;
+        oi.zBurstReady = in->zBurstReady;
+        oi.dragonDashActive = in->dragonDashActive;
         Bt3Offense_Decide(&p->offense, &st->offense, &oi, &ores);
         if (ores.action != BT3_OFFENSE_NONE) {
             if (r) { r->category = BT3_COMBAT_OFFENSE; r->action = ores.action; r->chain = ores.chain; }

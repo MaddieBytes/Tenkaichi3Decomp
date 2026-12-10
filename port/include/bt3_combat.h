@@ -52,9 +52,12 @@ typedef struct Bt3CombatInput {
     /* buttons this frame */
     int squareHeld;
     int trianglePressed;
+    int circlePressed;
     int dashPressed;    /* X */
     int upHeld;
     int downHeld;
+    int zBurstReady;      /* a Z-Burst Dash just happened */
+    int dragonDashActive; /* in a Dragon Dash */
     int readHeld;       /* Perception: Circle */
     int revengePressed; /* R3 */
     int superPressed;   /* Up + Square */

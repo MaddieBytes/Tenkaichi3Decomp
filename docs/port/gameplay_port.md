@@ -155,9 +155,11 @@ updates a small state (chain length, Square charge frames, previous held) and re
 Which finisher a chain lands is per character (the Rush* variants); this is the generic decision. Numbers in
 `Bt3OffenseParams` (placeholders until SZ's data). Tested by `port/tests/offense`.
 
-The follow-up matrix (Vanishing Attack after an Assault, Dragon Homing, Lightning Attack, Burst Meteor after a
-Z-Burst) is the next expansion here; it needs a "follow-up available" flag from the battle and is more
-character-dependent. Not wired yet.
+The follow-up matrix is implemented too: a launcher (Lift/Grand) or a Vanishing Assault opens a follow-up
+window (`followupFrames`), during which Triangle is a **Vanishing Attack**, Circle a **Lightning Attack** and
+X + Square a **Dragon Homing**; a **Burst Meteor** is Triangle + Square while `zBurstReady`, and a **Dragon
+Dash Attack** is Square during a Dragon Dash. Which finisher a chain lands / what a chase becomes is per
+character; this is the generic decision. Not wired yet.
 
 ## The combat state machine (the seam to wire)
 
@@ -176,8 +178,8 @@ buttons plus the fight context (incoming attack kind and frames-to-impact, Ki, s
 returns the SZ action. Pure and tested by `port/tests/combat` (defense priority, spends, rush, Sparking
 start, idle, null).
 
-Still to add here: the offence follow-up matrix (Vanishing Attack / Dragon Homing / Lightning Attack / Burst
-Meteor), which needs a "follow-up available" flag from the battle. Nothing is wired yet (needs a fight).
+The offence module also handles the follow-up matrix (Vanishing Attack / Lightning / Dragon Homing / Burst
+Meteor / Dragon Dash Attack). Nothing is wired yet (needs a fight).
 
 ## The R-item catalog (the mapping, started)
 
