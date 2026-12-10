@@ -2,7 +2,8 @@
 
 Living list of open work. Big-picture order is `docs/roadmap.md`; port history is
 `docs/port/README.md`. This file is the short, actionable version. The plan to port Sparking
-ZERO's battle mechanics (Sparking Mode, dodges, counters) is `docs/port/gameplay_port.md`.
+ZERO's battle mechanics (Sparking Mode, dodges, counters) is `docs/port/gameplay_port.md`; the
+wider survey of SZ's non-battle systems (modes, HUD, customization) is `docs/port/sz_features.md`.
 
 ## Training harness (active)
 
