@@ -2400,6 +2400,20 @@ static void build(void) {
             if (tab("Audio", 2)) { audio_tab(v); ImGui::EndTabItem(); }
             if (tab("UI", 3)) { ui_tab(v); ImGui::EndTabItem(); }
             if (tab("Controls", 4)) {
+                static const char *const kSchemes[] = {"Classic (BT3 / SZ Classic)", "Standard (SZ modern)"};
+                int scheme = Port_Setting("controls_scheme", 0);
+                if (scheme < 0 || scheme > 1) {
+                    scheme = 0;
+                }
+                if (ImGui::Combo("Control scheme", &scheme, kSchemes, 2)) {
+                    Port_SettingSave("controls_scheme", scheme);
+                    Port_SettingsWrite();
+                }
+                ImGui::SetItemTooltip("Classic is BT3's own layout, which is Sparking ZERO's Classic: guard Circle,\n"
+                                      "rush Square, blast Triangle, dash Cross, charge L2, ascend / descend R1 / R2.\n"
+                                      "Standard is Sparking ZERO's modern layout: guard R1, charge R2, ascend / descend L1 / L2.\n"
+                                      "Both keep BT3's moves; the shift applies from the next fight.");
+                ImGui::Separator();
                 bool cs = Port_ClashSquare() != 0;
                 if (ImGui::Checkbox("Clashes: Square counts as a direction", &cs)) {
                     Port_ClashSquareSet(cs);

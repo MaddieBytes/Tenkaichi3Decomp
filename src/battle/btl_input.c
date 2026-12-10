@@ -4,6 +4,10 @@
 #include "battle/battle.h"
 #include "sys/pad.h"
 #include "sys/save.h"
+#ifdef PORT
+#include "bt3_controls.h"
+extern int Port_Setting(const char *name, int def);
+#endif
 
 /*
  * Per-fighter battle input: 0x1D3B40..0x1D60A0.
@@ -491,7 +495,25 @@ void BtlInput_Fetch(BtlInputChr *chr, u32 *outButtons, u32 *outCommands, u8 *sti
 u32 BtlInput_GetKeyMask(BtlInputChr *chr, s32 action) {
     s32 padBit[SAVE_KEY_COUNT] = { PAD_CIRCLE, PAD_CROSS, PAD_SQUARE, PAD_TRIANGLE, PAD_L1, PAD_L2, PAD_R1, PAD_R2 };
     s32 i;
+#ifdef PORT
+    /* Control scheme (SZ Classic / Standard, port/src/bt3_controls.c): Standard replaces the player's key config
+       with its own action layout. Classic (0) is the game's own key config, untouched. Read at the fighter
+       reset that builds the mask table, so a change applies from the next fight. */
+    {
+        int scheme = Port_Setting("controls_scheme", 0);
+        if (scheme != 0) {
+            int key[SAVE_KEY_COUNT];
 
+            Bt3Controls_KeyConfig(scheme, key);
+            for (i = 0; i < SAVE_KEY_COUNT; i++) {
+                if (key[i] == action) {
+                    return padBit[i];
+                }
+            }
+            return 0;
+        }
+    }
+#endif
     for (i = 0; i < SAVE_KEY_COUNT; i++) {
         if (gSaveData->key[chr->player][i] == action) {
             return padBit[i];
