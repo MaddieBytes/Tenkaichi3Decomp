@@ -40,8 +40,15 @@ The harness is ported and wired (docs/systems/training.md, docs/port/README.md
 
 ### R-item inputs still to verify
 
-The SZ accepted-input catalog mapped so far is in `port/src/bt3_training.c`
-(`kInputTable`). Still `cond -1` or unverified: FastAvoidance, RevengeCounter, Repel,
+The authoritative checklist is `docs/port/sz_input_checklist.md` — SZ's own
+`EBattlePracticeAcceptedInputsType` (67 inputs). `port/src/bt3_training.c` (`kInputTable`) maps
+17; **50 are unmapped** (NormalMove, Step, Jump, RushAttack, SmashAttack, Throw, Kiblasts,
+Skill, UltimateBlast, DragonDash, ZBurstDash, the five Rush* variants, the smash family,
+DragonHoming/Smash, LightningAttack, SparkingRush/Combo, HighSpeedMove, ParrySmash, ...). That
+doc also lists where to search for the rest (the `EKoratAction*`/`EBattleStatus` enums, SZ's UE
+data tables via FModel/UAssetAPI, and the in-game Command List).
+
+Of the 17 mapped, still `cond -1` or unverified: FastAvoidance, RevengeCounter, Repel,
 ThrowEscape, Transform, and StepInSway (condition 25 known, no primitive). Change (member
 switch) is accepted now (the `BTLC_SWITCH` command), though its `BtlInput_TestAction` id is
 not identified. SuperCounter / ZCounter / GuardUp / GuardDown have known conditions but need

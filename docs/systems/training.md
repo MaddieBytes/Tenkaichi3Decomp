@@ -46,10 +46,11 @@ Everything below is new.
 Sparking ZERO's training mode is a sandbox with a judgment layer. Its own headers (from the
 WistfulHopes/SparkingZERO_ModProject `Source/SS/Public` tree) name the pieces:
 
-- `EBattlePracticeAcceptedInputsType` — the accepted-input catalog (75 entries, the full mechanics
+- `EBattlePracticeAcceptedInputsType` — the accepted-input catalog (**67 entries**, the full mechanics
   list: `SuperCounter`, `ZCounter`, `Repel`, `RevengeCounter`, `ThrowEscape`, `VanishingAssault`,
   `VanishingAttack`, `LightningAttack`, `FastAvoidance`, `StepInSway`, `ShortDash`, `Guard`,
-  `Charge`, `Blast`, ...). This doubles as the acceptance list for which mechanics must exist.
+  `Charge`, `Blast`, ...). This doubles as the acceptance list for which mechanics must exist; the full
+  list with mapping status is `docs/port/sz_input_checklist.md`.
 - `EBattlePracticeJudgmentType` — 9 judgments: `ActionPlayed`, `AttackHits`, `DamageReceived`,
   `GuardCrash`, `ActionMove`, `ActionAvoid`, `SectionChanged`, `ActionElapsedTime`.
 - `EBattlePracticeInputFailureType` — failure feedback.

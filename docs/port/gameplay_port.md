@@ -101,7 +101,9 @@ checklist for this work. Status (from `docs/port/todo.md` "R-item inputs still t
 - Accepted but the BT3 input not yet verified (`cond -1` or no primitive): FastAvoidance,
   RevengeCounter, Repel, ThrowEscape, Transform, StepInSway.
 
-The full SZ enum is 75 entries; the catalog grows as each is verified.
+The full SZ enum is **67 entries** (not 75); `kInputTable` maps 17. The complete list, with per-entry
+mapping status and pointers to the action/state enums and game data, is
+`docs/port/sz_input_checklist.md` — that is the acceptance list this work measures against.
 
 ## How each mechanic is built
 
