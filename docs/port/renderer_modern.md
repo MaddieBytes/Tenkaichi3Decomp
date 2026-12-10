@@ -36,7 +36,7 @@ work. Only worth it if the goal is a **relit, modern-looking** game rather than 
 | Feature | What it takes | Effort | Notes |
 |---|---|---|---|
 | **Anti-aliasing** | MSAA via SDL_GPU `sample_count` on the targets, or a post FXAA/SMAA pass | low–medium | targets are single-sample today; MSAA multiplies bandwidth at 8x scale |
-| **Frame interpolation (30 -> 60)** | render interpolated frames between the game's 30 Hz simulation ticks | medium–high | the game stays 30 Hz; biggest *smoothness* win; already floated ("interpolated rendering over an untouched 30 Hz simulation"); needs previous/next transforms or a light re-sim |
+| **Frame interpolation (30 -> 60/120/240)** | **already done** — "Smooth motion" (F1 > Video, `gs_draw.c` `GsGpu_InterpRun`, `gsInterp`) | — | the renderer draws in-between pictures over the 30 Hz sim; off by default, experimental |
 | **Upscaling (FSR2 / DLSS / TSR)** | render at lower internal scale, upscale with motion vectors + depth | medium–high | needs motion vectors (the draw stream has geometry/depth); perf + quality |
 | **HDR + tonemap** | float render target + a tonemap pass | medium | the GS blends are LDR, so this is post-only; modest gain |
 | **Better shadows / lighting** | replace the GS ground shadow with shadow maps, add lights | medium | changes the look; the GS shadow is part of the original |
@@ -47,7 +47,8 @@ work. Only worth it if the goal is a **relit, modern-looking** game rather than 
 - **Do not replace the GS core as a "modernisation".** It is the port's identity and the source of its
   accuracy; path B is a different project and should be a deliberate product decision, not an upgrade.
 - If the goal is a **modern-feeling** version of the same look: start with **anti-aliasing** (cheap, visible)
-  and **frame interpolation** (the biggest perceived-smoothness jump), then **upscaling**, then HDR/post.
+  then **anti-aliasing** (cheap, visible), then **upscaling**, then HDR/post. (Smoothness is already covered by the
+existing "Smooth motion".)
 - Everything here is rendering and needs a **build to verify** (SDL3); none of it is headless-testable like the
   battle logic.
 
