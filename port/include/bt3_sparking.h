@@ -36,6 +36,11 @@ int Bt3Sparking_Update(Bt3Sparking *s, int chargeHeld, int hitsDealt, int hitsTa
 int Bt3Sparking_Active(const Bt3Sparking *s);
 int Bt3Sparking_Gauge(const Bt3Sparking *s);
 
+/* Enables the combat-fill wiring (the SZ delta over BT3's charge-only fill). Set once at match
+ * start from the sparking_mode setting; BT3 already owns the gauge, entry, drain and exit. */
+void Bt3Sparking_SetEnabled(int on);
+int Bt3Sparking_Enabled(void);
+
 #ifdef __cplusplus
 }
 #endif

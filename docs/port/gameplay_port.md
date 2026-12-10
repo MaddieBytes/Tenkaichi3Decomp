@@ -45,6 +45,14 @@ enter when full with a stock, drain while active, exit at 0) with tunable consta
 wiring will drive through `Bt3Ctrl`/`BtlMember` (AddMaxPower / SetMaxPower), not a reimplementation of the
 engine. Exact SZ rates are placeholders to tune; the state machine is what is tested.
 
+**Wired (combat fill):** BT3 already runs the whole state itself (charge fill, flag 6 entry spending a stock,
+per-frame drain and exit in `BtlAct_UpdateGauges`), so the model mirrors it and is not re-driven. The one SZ
+delta wired is **combat fills the gauge**: in `btl_char_hit.c`, a landed hit adds `BT3_SPARK_FILL_HIT` to the
+attacker and `BT3_SPARK_FILL_TAKEN` to the defender, gated by the `sparking_mode` setting (off by default,
+offline only, set at the roster allocation in `btl_char_mgr.c`). Remaining: entering automatically when the
+gauge is full without charging (BT3 only enters inside the charge action, which also plays the animation and
+fx), and the SZ unlocks beyond BT3's slot 4 / rush finisher. Not verified in a played fight.
+
 ## The R-item catalog (the mapping, started)
 
 The 17 SZ accepted inputs already mapped live in `port/src/bt3_training.c` (`kInputTable`) and are the

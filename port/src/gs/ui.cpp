@@ -2441,6 +2441,15 @@ static void build(void) {
                                           "Never more than one a frame, which is the most the game counts from any pad.");
                 }
                 ImGui::Separator();
+                bool sp = Port_Setting("sparking_mode", 0) != 0;
+                if (ImGui::Checkbox("Sparking Mode fills from combat", &sp)) {
+                    Port_SettingSave("sparking_mode", sp);
+                    Port_SettingsWrite();
+                }
+                ImGui::SetItemTooltip("Sparking ZERO style: hits landed and taken also fill the powered-up gauge, not only\n"
+                                      "charging. BT3 already enters the powered-up mode (flag 6) when the gauge fills by\n"
+                                      "charging; this adds combat. Offline only; applies from the next fight.");
+                ImGui::Separator();
                 controls_tab();
                 ImGui::EndTabItem();
             }

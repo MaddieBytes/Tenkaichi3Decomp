@@ -40,3 +40,13 @@ int Bt3Sparking_Active(const Bt3Sparking *s) {
 int Bt3Sparking_Gauge(const Bt3Sparking *s) {
     return s ? s->gauge : 0;
 }
+
+static int sEnabled;
+
+void Bt3Sparking_SetEnabled(int on) {
+    sEnabled = on != 0;
+}
+
+int Bt3Sparking_Enabled(void) {
+    return sEnabled;
+}
