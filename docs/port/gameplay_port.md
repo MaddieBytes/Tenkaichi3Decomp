@@ -350,3 +350,12 @@ scheme makes the input available; the mechanic is separate work. (The charge com
 - The harness and its wiring: `docs/systems/training.md`, `docs/port/README.md` (2026-12-10).
 - The open work: `docs/port/todo.md`.
 - The BT3 systems referenced: `docs/systems/combat.md`, `docs/systems/fighter.md`, `docs/systems/ai.md`.
+
+## Demo: the SZ showcase (BT3_SZ_DEMO)
+
+A scripted showcase to see the SZ actions in a fight without human input: `port/src/bt3_sz_demo.c` drives one CPU
+fighter through charge (-> Sparking), Rush taps, a Rush finisher, a charged Smash and a Vanishing Assault,
+translating each to a BT3 button word injected through `BtlAi_SendInput` (`src/battle/btl_ai_seq.c`). Off unless
+`BT3_SZ_DEMO` is set (`BT3_SZ_DEMO_SIDE` picks the side, default 1); it never touches a normal fight, replay or
+online match. Run: `BT3_SZ_DEMO=1 BT3_64=1 port/run.sh demo`. Tested by `port/tests/sz_demo`. It exercises the
+button/action side; feeding the live `Bt3Combat_Update` its real context is the next step.

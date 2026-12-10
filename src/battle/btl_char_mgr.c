@@ -12,6 +12,7 @@
 #include "bt3_gameplay_rules.h"
 #include "bt3_training.h"
 #include "bt3_training_menu.h"
+#include "bt3_sz_demo.h"
 extern int Port_NetSession(void);
 extern int Port_NetActive(void);
 extern int Port_Setting(const char *name, int def);
@@ -1334,6 +1335,7 @@ void BtlChar_AllocAll(s32 count) {
             Bt3Training_BeginMatch(&cfg);
         }
     }
+    Bt3SzDemo_Reset(); /* scripted SZ showcase restarts each fight (off unless BT3_SZ_DEMO) */
 #endif
 }
 

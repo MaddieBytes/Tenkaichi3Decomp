@@ -1,6 +1,9 @@
 #include "common.h"
 #include "battle/btl_ai_int.h"
 #include "battle/btl_ai_seq_a.h"
+#ifdef PORT
+#include "bt3_sz_demo.h"
+#endif
 
 /*
  * CPU player, first object: 0x1B4140..0x1B6D50 (the former btl_ai_seq_a.c, 0x1B4140..0x1B6008, merged at
@@ -1541,6 +1544,18 @@ void BtlAi_RunSeq(BtlAiWork *ai) {
 
 /* Hands this frame's buttons and stick to the fighter (the same path a pad feeds). */
 void BtlAi_SendInput(BtlAiWork *ai) {
+#ifdef PORT
+    /* Scripted SZ showcase (BT3_SZ_DEMO): one demo fighter is driven by a fixed sequence of SZ actions
+       translated to buttons, instead of the AI's own pad. Off unless the variable is set. */
+    {
+        u32 b;
+
+        if (Bt3SzDemo_Override(ai->objId, &b)) {
+            BtlCharApi_SetInjectedInput(ai->objId, b, 0.0f, 0.0f);
+            return;
+        }
+    }
+#endif
     BtlCharApi_SetInjectedInput(ai->objId, ai->out.buttons, ai->out.stickX, ai->out.stickY);
 }
 
