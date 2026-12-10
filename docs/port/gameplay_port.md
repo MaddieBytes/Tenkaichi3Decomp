@@ -93,6 +93,25 @@ case). It is the decision a future faithful wiring drives (AddMaxPower / SetMaxP
 the engine. **Nothing is wired yet** — the earlier combat-fill wiring was removed. Remaining: map the
 1-skill-gauge requirement, and the SZ unlocks.
 
+## Mechanic 2: Perception / Sonic Sway
+
+SZ's defensive Read, per the official guide: **Super Perception** — hold `[Circle]` — counters before the hit;
+it costs Ki or a skill count, and at the last moment against a **Rush** it triggers a **Sonic Sway** (a dodge +
+counter that also drains the opponent's Ki); it also counters some **Blasts**, at 2 skill count. BT3 has no
+Perception; this is new logic on top of the guard/counter code.
+
+The decision is pure and tested first: `port/src/bt3_perception.c` — `Bt3Perception_Evaluate(params, input,
+&spend)` returns none / **Read** / **Sway** from the held Read, the incoming attack (melee vs blast) and its
+frames to impact, and the defender's Ki / skill count. Rules: outside the window nothing; inside the tighter
+`swayWindow` against a melee hit a **Sway** (skill); inside the wider `window` a **Read** paid in Ki if enough
+else skill; a Blast is a **Read** for `blastSkillCost`. The numbers are `Bt3PerceptionParams` (data,
+placeholders until SZ's UE values). Tested by `port/tests/perception` (windows, resource gates, blast cost, a
+custom-params case).
+
+**Nothing is wired yet**: consuming the Read input, starting the counter action and draining the opponent's Ki
+for a Sway are the wiring step, and need a running fight. Revenge Counter (R3) and Super Counter (Up + Square)
+are sibling decisions, not modelled here.
+
 ## The R-item catalog (the mapping, started)
 
 The 17 SZ accepted inputs already mapped live in `port/src/bt3_training.c` (`kInputTable`) and are the
