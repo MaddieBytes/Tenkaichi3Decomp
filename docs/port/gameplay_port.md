@@ -86,10 +86,12 @@ and a rush finisher. The SZ unlocks are the real remaining work (engine-side). B
 flag-6 exit (`BtlAct_UpdateGauges`) already match the "drains, then ends".
 
 Pure model: `port/src/bt3_sparking.c` — a gauge/state machine that fills by charging only, enters when full
-with a skill point / stock, drains while active and exits at 0, with tunable constants. Tested by
-`port/tests/sparking`. It is the decision a future faithful wiring drives (AddMaxPower / SetMaxPower); it does
-not reimplement the engine. **Nothing is wired yet** — the earlier combat-fill wiring was removed. Remaining:
-map the 1-skill-gauge requirement, and the SZ unlocks.
+with a skill point / stock, drains while active and exits at 0. The numbers live in `Bt3SparkingParams`
+(`Bt3Sparking_DefaultParams` now; a loader replaces them from extracted SZ data) — this is the **template**
+for the data pattern: logic in C, numbers as data. Tested by `port/tests/sparking` (including a custom-params
+case). It is the decision a future faithful wiring drives (AddMaxPower / SetMaxPower); it does not reimplement
+the engine. **Nothing is wired yet** — the earlier combat-fill wiring was removed. Remaining: map the
+1-skill-gauge requirement, and the SZ unlocks.
 
 ## The R-item catalog (the mapping, started)
 
