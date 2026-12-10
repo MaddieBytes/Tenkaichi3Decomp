@@ -8,6 +8,41 @@ battle**, the way `bt3_zcounter2.c` / `bt3_bombardment.c` already extend BT3's m
 The training harness (`docs/systems/training.md`) is the vehicle: every mechanic here gets a drill, a
 judgment and a test, so "does it work" is answered by the harness before any fight is played.
 
+## SZ mechanics, from the official guide (the reference)
+
+From the official Bandai Namco guides ("The Beginner's Guide", "Combos and Features"). Standard controls
+(Classic differs). This is the authoritative SZ side the disposition is measured against.
+
+- **Movement:** Step / Short Dash `[X]` (Step near, Short Dash far); Dragon Dash `[R2+X]` (costs Ki);
+  Z-Burst Dash `[R2+X+X]`; Quick Ascend/Descend `[R2+L1]` / `[R2+L2]`.
+- **Offense:** Rush Chain `[Square ×1..4, then Triangle]`; Smash Attack (hold `[Square]`), Power Smash (fully
+  charged); Lift Strike `[Square + Up + Triangle]`; Grand Slash `[Square + Down + Triangle]`; Vanishing
+  Assault `[X + Square]`; Step-in Rush `[X, then Square ×3]`; Burst Meteor `[Triangle + Square after Z-Burst]`;
+  Dragon Dash Attack; Dragon Homing `[X + Square]`; Vanishing Attack `[Triangle after Vanishing Assault]`;
+  Lightning Attack `[Circle when a follow-up is possible]`; Throw / Ground Throw `[R1 + Square]`.
+- **Defense:** Guard `[R1]` (oriented Up/Down; Guard Break breaks it); Ground/Wall Recovery `[Down before
+  impact]`, Dragon Dash recovery `[Up]`; **Super Perception** `[hold Circle]` (costs Ki or a skill count;
+  counters before the hit; at the last moment against a Rush it triggers **Sonic Sway**, which also drains
+  the opponent's Ki; counters some Blasts for 2 skill count); **Z-Counter** `[R1 before a Vanishing Assault
+  lands]`; **Revenge Counter** `[R3]` (a skill count; works even while being hit); **Super Counter**
+  `[Up + Square]` (very tight; vs almost anything, even from behind); **High-Speed Evasion** `[R1 timed]`;
+  **Step-in Sway** `[X then R1]`.
+- **Gauges:** **Ki** charges by charging and slightly by hand-to-hand combos; drains on dash / Ki Blasts /
+  Supers; red = immobile. **Skill Count** charges over time (a blue bar per count; spent on transformation,
+  fusion, Super Perception, Revenge Counter). The **Sparking gauge** is filled by charging.
+
+### Where the earlier plan was off (audit)
+
+- **Standard combos (wired) are wrong.** SZ Standard: Supers are `R2+Square` / `R2+Triangle`, the **Ultimate
+  is `R2+Circle`**, and **Skills are `R2 + D-pad`**. The wired `Bt3Controls_Combo` mapped Circle to GUARD (a
+  Skill) instead of the Ultimate, and put Skills on Circle rather than D-pad. Needs correcting.
+- **Sonic Sway** is a last-moment **Super Perception (Circle)** against a Rush, not `R1+Circle`.
+- **The dodge family is bigger** than one row: Step/Short Dash, High-Speed Evasion, Step-in Sway, Sonic Sway
+  and Vanishing Assault are distinct.
+- **Skill Count vs blast stock**: SZ spends Skill Count on transform / fusion / Super Perception / Revenge
+  Counter; BT3 spends blast stocks. The two resources are not interchangeable; map deliberately.
+- **Ki:** SZ Ki charges from combos too and drains on dash / blasts / supers; BT3 Ki is its own model.
+
 ## What BT3 already has (so this is adaptation, not invention)
 
 | SZ mechanic | BT3 analogue | State |
@@ -149,7 +184,7 @@ Perception:
 | Revenge counter | R-stick down | BT3 Emergency Blaster Wave |
 | Supers / Ultimate | R2 + Square / Triangle / Circle | BT3 Blast 2 / Ultimate inputs |
 | Skills | R2 + D-pad | BT3 Blast 1 slots |
-| Sonic sway | R1 + Circle | BT3 vanish / counter |
+| Sonic sway | last-moment Super Perception (timed Circle) | BT3 vanish / counter |
 
 **How to build it:** a control-scheme setting (`Classic` | `Standard`), applied at the input layer —
 `Port_PadRead` / `BtlInput_RemapButtons` (`btl_input.c:72`) — as the BT3-SparkingControls mod does,
@@ -171,12 +206,13 @@ it is safe online and in replays (the decisions are unchanged).
 - Setting + UI: `controls_scheme` (0 Classic, 1 Standard), a "Control scheme" combo in the F1 window's
   Controls tab (`port/src/gs/ui.cpp`).
 
-**Standard combos (modeled, wired):** `Bt3Controls_Combo` folds the Standard charge combos and the revenge
-counter into the action word — while CHARGE (R2) is held, Square means BLAST (H CHARGE + BLAST = a Super) and
-Circle means GUARD (H CHARGE + GUARD = a Skill); right stick down adds R3 (Revenge Counter). Wired in the pad
-path of `BtlInput_BuildRecord` (`btl_input.c`): for Standard only, the eight action bits are rebuilt from
-`Bt3Controls_Combo`; the direction / stick / R3 bits stay from the mask table. The scheme is cached at
-`BtlInput_Init`, so a change applies from the next fight. Tested by `test_controls.c`.
+**Standard combos — WIRED BUT WRONG (see the audit above).** `Bt3Controls_Combo` currently maps, while CHARGE
+(R2) is held, Square/Triangle → BLAST (a Super) and **Circle → GUARD (a Skill)**, plus right stick down → R3
+(Revenge Counter). Per the official guide the Standard inputs are **Super `R2+Square` / `R2+Triangle`,
+Ultimate `R2+Circle`, Skills `R2 + D-pad`**, so Circle should be the Ultimate (a Blast), not a Skill, and
+Skills come from the D-pad. The wiring (pad path of `BtlInput_BuildRecord`, cached scheme at `BtlInput_Init`)
+and the tests are otherwise sound; the mapping must be corrected, and Skills need the `R2 + D-pad` → BT3
+charge + guard translation (BT3 has no free action button for it).
 
 **The control scheme is only the input.** What the buttons *do* is battle logic: Perception (Circle), Sonic
 Sway (R1 + Circle) and the exact Super-1/2/Ultimate slot selection are SZ **mechanics**, listed under "What
