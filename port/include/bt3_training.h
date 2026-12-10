@@ -51,9 +51,9 @@ enum Bt3TrainingJudgment {
     BT3_JUDGE_ACTION_ELAPSED    = 1u << 7  /* the frame counter elapsed */
 };
 
-/* What the dummy does during a drill. The level -1 dummy evaluates one rule
- * list and never reacts, so a behavior is driven by pushing a rule, not by AI
- * scaling; see the hook notes at the bottom. */
+/* What the training opponent does during a drill. The harness drives the
+ * opponent's virtual pad directly (any AI-controlled side, see the wiring note
+ * at the bottom); it does not rely on the AI's own rule lists or scaling. */
 enum Bt3TrainingDummyBehavior {
     BT3_DUMMY_IDLE = 0,
     BT3_DUMMY_ATTACK,
@@ -93,14 +93,13 @@ const struct Bt3TrainingConfig *Bt3Training_Config(void);
  * harness through Bt3Training_ObserveIncomingAttack, not by polling. */
 void Bt3Training_Tick(void *player);
 
-/* Dummy behaviour driver. When a drill sets a non-idle dummy behaviour
- * (BT3_DUMMY_ATTACK / GUARD / VANISH) and the harness is active, the code that
- * feeds the dummy's virtual pad asks for its buttons here instead of using the
- * AI's own output. Returns 1 and fills buttons (a BTLB_* word) and the stick
- * when the harness drives the dummy this frame, 0 to leave the AI's output.
- * Presses are pulsed: the game reads a bit that is newly down as a press, so a
- * held bit would be a hold, not repeated presses. Pure: reads only harness
- * state (no game memory). */
+/* Opponent behaviour driver. When a drill sets a non-idle behaviour
+ * (BT3_DUMMY_ATTACK / GUARD / VANISH) and the harness is active, the AI update
+ * asks for the driven side's buttons here instead of letting the AI think.
+ * Returns 1 and fills buttons (a BTLB_* word) and the stick when the harness
+ * drives the side this frame, 0 to leave the AI's own output. Presses are
+ * pulsed: the game reads a bit that is newly down as a press, so a held bit
+ * would be a hold, not repeated presses. Pure: reads only harness state. */
 int Bt3Training_DummyInput(uint32_t *buttons, float *stickX, float *stickY);
 
 /* Observation hooks. The module records the event; Tick folds it into the
@@ -146,9 +145,11 @@ int Bt3Training_EvaluateResult(uint32_t fired, uint32_t judged, uint32_t target,
  * ObserveIncomingAttack / ObserveHit / ObserveAvoid / ObserveGuardCrash:
  *   src/battle/btl_char_hit.c BtlHit_TestHit (where Bt3ZCounter2_BeforeHit already
  *   hooks). GuardCrash = a hit lands through a guard state (BtlColl_IsGuarding).
- * Dummy behavior: src/battle/btl_ai_seq.c BtlAi_SendInput, the point the dummy's
- *   virtual pad is handed to the fighter; when level < 0 and the harness drives
- *   it, Bt3Training_DummyInput's buttons replace the AI's.
+ * Dummy behavior: src/battle/btl_ai_mgr.c BtlAiMgr_Update, in the per-side loop
+ *   over AI-controlled fighters. For any such side the harness drives, the
+ *   module's buttons go to its virtual pad and its sense/think/run passes are
+ *   skipped (a repeatable drill); not limited to the level -1 dummy. The input
+ *   still leaves through BtlAi_SendInput, before the fighter samples input.
  * Auto-recover: Bt3Training_Tick calls BtlMember_AddBlast(player, amount) when
  *   Bt3Training_AutoRecoverEnabled().
  * --------------------------------------------------------------------------- */

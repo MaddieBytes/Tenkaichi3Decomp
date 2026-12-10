@@ -163,20 +163,25 @@ Note on `HitChr` offsets (confirmed in `include/battle/btl_char_hit.h`): `side` 
 now"). The module's `is_evasion_active` reads those as one signal, so the explicit `ObserveAvoid`
 hook is the authoritative "avoided" for judged drills.
 
-### Dummy behaviour driver
+### Opponent behaviour driver
 
-`Bt3Training_DummyInput` lets a drill make the level -1 dummy attack, guard or vanish. Wired in
-`BtlAi_SendInput` (`src/battle/btl_ai_seq.c`), the point the dummy's virtual pad is handed to the
-fighter: when the side's `level < 0` (the training dummy) and the harness drives it, the module's
-buttons replace the AI's own. `BtlAiMgr_Update` runs ahead of `BtlChars_SampleInput` in the frame, so
-this is the dummy's last input writer before the fighter reads it.
+`Bt3Training_DummyInput` lets a drill make the training opponent attack, guard or vanish. It is wired
+in `BtlAiMgr_Update` (`src/battle/btl_ai_mgr.c`), in the per-side loop over AI-controlled fighters: for
+any such side the harness drives, the module's buttons are written to the side's virtual pad and the
+AI's own sense / think / run passes are skipped, so the drill repeats exactly. It is not limited to the
+level -1 dummy: `BtlCharApi_IsInputInjected` already restricts the loop to AI-controlled sides, so any
+AI opponent in a training battle takes the behaviour. The input still leaves through `BtlAi_SendInput`,
+the normal injection path, and `BtlAiMgr_Update` runs ahead of `BtlChars_SampleInput`, so it is written
+before the fighter reads it.
 
 - **ATTACK** pulses rush (a fresh press every 4th frame); **GUARD** holds guard; **VANISH** pulses
 guard while left is held (guard press + direction). A press is pulsed because the game reads a
 newly-down bit as a press: a held bit would be a hold, not repeated presses.
-- Chosen over pushing a rule into the dummy's rule list: that list is disc-loaded AI data (common
-file 2), not code, and direct pad control is deterministic, which a drill wants.
-- Assumes the dummy has AI parameters (`BtlObj_Get(side)->param`), true of any playable character;
+- Chosen over routing through the AI action scripts: those are probabilistic (action `0x19` rolls
+among blast / guard / rush / dash / idle, `0x1A` among five; `docs/systems/ai.md`), and the fixed-step
+action ids are disc data. A drill needs a deterministic opponent. The AI genuinely choosing mechanics
+by its rule/action layer is a separate, later step.
+- Assumes the AI side has parameters (`BtlObj_Get(side)->param`), true of any playable character;
 without them `BtlAiMgr_Update` skips the side and the driver is not reached.
 
 ### Not yet done

@@ -4,6 +4,9 @@
 #include "battle/btl_seq.h"
 #include "sys/heap.h"
 #include "sys/rand.h"
+#ifdef PORT
+#include "bt3_training.h"
+#endif
 
 /*
  * CPU opponent manager and the "move" action: 0x1BB128..0x1BC8A8.
@@ -270,6 +273,24 @@ void BtlAiMgr_Update(void) {
         BtlAiWork *s = &gBtlAi->work[i];
 
         if (BtlCharApi_IsInputInjected(i) && s->param != NULL) {
+#ifdef PORT
+            /* Training harness: a drilled AI side (any AI-controlled side, not only the level -1 dummy) is driven
+               deterministically by the harness, and its own thinking is skipped so the drill repeats. The input
+               still leaves through BtlAi_SendInput, the normal injection path, before the fighters sample input. */
+            {
+                u32 buttons;
+                f32 stickX;
+                f32 stickY;
+
+                if (Bt3Training_DummyInput(&buttons, &stickX, &stickY)) {
+                    s->out.buttons = buttons;
+                    s->out.stickX = stickX;
+                    s->out.stickY = stickY;
+                    BtlAi_SendInput(s);
+                    continue;
+                }
+            }
+#endif
             BtlAiSense_Update(s);
             AiThink_Think(s);
             BtlAi_RunSeq(s);
