@@ -62,7 +62,7 @@ it):
 |---|---|
 | `ActionPlayed` | action id at `chr+0x948` |
 | `AttackHits` / `DamageReceived` | hit events + member health (`BTL_HEALTH_BAR 10000`) |
-| `GuardCrash` | guard-break event |
+| `GuardCrash` | a hit lands through a guard state (`BtlColl_IsGuarding`), `src/battle/btl_char_hit.c` |
 | `ActionMove` / `ActionAvoid` | movement + evade levels (`+0x1068`/`+0xE00`/`+0xE04`) |
 | `ActionElapsedTime` | frames-in-action counter (`chr+0x964`) |
 | `SectionChanged` | animation section change |
@@ -150,8 +150,12 @@ flags (`gcc -m32 -std=gnu89` + soft-float + `-include port_compat.h`).
     and its attack is connecting — the timing drill's reference point.
   - `ObserveHit(chr, opp)` when the hit is stored as the pending target (it will land).
   - `ObserveAvoid(opp)` when the defender takes no hit (dodge / void / armour / repel).
-  - `ObserveGuardCrash` is built and tested but **not yet wired**: a precise guard-break point needs
-    the guard-endurance mechanic identified first, which is a focused follow-up.
+  - `ObserveGuardCrash(opp)` when the hit lands but the defender was guarding: the guard did not
+    stop it (guard-kind mismatch, or from behind). A guard that held would have gone through
+    `BtlHit_CheckGuard` instead. That is the training definition of a guard break: the guard was
+    up and the hit got through. It does not model the narrower ki-exhausted break (guard result 5
+    emptying the defender's ki, held flag `0xBE` -> action `0xEA`); a drill that wants that can test
+    `BtlChar_TestFlag(def, 0xBE)` at the same point later.
 
 Note on `HitChr` offsets (confirmed in `include/battle/btl_char_hit.h`): `side` is at `+0x0008`, and
 `dodges` / `dodgesB` at `+0x0E00` / `+0x0E04` are *automatic evasions left* (a budget, not "evading

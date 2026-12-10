@@ -1082,7 +1082,13 @@ void BtlHit_TestHit(HitChr *chr) {
             } else if (!BtlHit_CheckThrowBreak(chr, opp)) {
                 st->target = oppIdx;
 #ifdef PORT
-                if (Bt3Training_Active()) Bt3Training_ObserveHit(chr, opp);
+                if (Bt3Training_Active()) {
+                    Bt3Training_ObserveHit(chr, opp);
+                    /* Training GuardCrash: the defender was guarding but the guard did not stop the hit
+                       (guard kind mismatch, or from behind). A guard that held would have gone through
+                       BtlHit_CheckGuard above, not here. */
+                    if (BtlColl_IsGuarding(opp)) Bt3Training_ObserveGuardCrash(opp);
+                }
 #endif
             }
         }

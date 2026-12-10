@@ -133,10 +133,9 @@ int Bt3Training_EvaluateResult(uint32_t fired, uint32_t judged, uint32_t target,
  *   online) / BtlChar_FreeAll.
  * Bt3Training_Tick: src/battle/battle.c Battle_Update, after
  *   BtlChars_UpdateInput, with BtlChar_Get(Battle_GetHumanSide()).
- * ObserveIncomingAttack / ObserveHit / ObserveAvoid: src/battle/btl_char_hit.c
- *   BtlHit_TestHit (where Bt3ZCounter2_BeforeHit already hooks).
- * ObserveGuardCrash: built and tested, not yet wired (a precise guard-break
- *   point needs the guard-endurance mechanic identified first).
+ * ObserveIncomingAttack / ObserveHit / ObserveAvoid / ObserveGuardCrash:
+ *   src/battle/btl_char_hit.c BtlHit_TestHit (where Bt3ZCounter2_BeforeHit already
+ *   hooks). GuardCrash = a hit lands through a guard state (BtlColl_IsGuarding).
  * Dummy behavior: not yet wired; would push a rule into the level -1 dummy's
  *   single rule list (src/battle/btl_ai_act.c).
  * Auto-recover: Bt3Training_Tick calls BtlMember_AddBlast(player, amount) when

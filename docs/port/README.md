@@ -4733,8 +4733,8 @@ mode is a sandbox with a judgment layer; its own headers (WistfulHopes/SparkingZ
   - `src/battle/battle.c` — `Bt3Training_Tick` once per frame after input, for `BtlChar_Get(Battle_GetHumanSide())`.
   - `src/battle/btl_char_hit.c` — `ObserveIncomingAttack` (the dummy's connecting attack, `chr->side !=
     Battle_GetHumanSide()`), `ObserveHit` (a hit stored as the pending target), `ObserveAvoid` (the defender took
-    no hit). The `ObserveGuardCrash` hook is built and tested but not wired: a precise guard-break point needs the
-    guard-endurance mechanic identified first.
+    no hit), `ObserveGuardCrash` (the hit landed but the defender was guarding: the guard did not stop it, guard
+    kind mismatch or from behind).
 - **Free play.** With no drill selection UI yet, a training battle runs the harness with target input 0: judgment
   tracking and blast-gauge auto-recover (`BtlMember_AddBlast` each frame), no pass/fail. A drill configures a
   target input, a dummy behaviour and a timing window when the UI lands. Dummy-behaviour scripting

@@ -1,0 +1,48 @@
+# Port: current task list
+
+Living list of open work. Big-picture order is `docs/roadmap.md`; port history is
+`docs/port/README.md`. This file is the short, actionable version.
+
+## Training harness (active)
+
+The harness is ported and wired (docs/systems/training.md, docs/port/README.md
+2026-12-10). These are the deferred pieces:
+
+1. **Wire `ObserveGuardCrash`.** DONE (2026-12-10): wired in `BtlHit_TestHit` where a hit lands
+   through a guard state (`BtlColl_IsGuarding(opp)`); a guard that held went through
+   `BtlHit_CheckGuard` instead. Not modeled: the narrower ki-exhausted break (guard result 5
+   emptying ki, flag `0xBE`); a drill can test that flag later.
+2. **Dummy-behaviour driver.** `BT3_DUMMY_ATTACK` / `GUARD` / `VANISH`: push a rule into the
+   level -1 dummy's single rule list (`src/battle/btl_ai_act.c`).
+3. **Drill-selection UI.** A "Training" tab in the F1 window (`port/src/gs/ui.cpp`, tabs 0-9
+   today) to set target input, dummy behaviour, timing window and auto-recover; it fills
+   `Bt3TrainingConfig`. Today training runs free play (target input 0).
+4. **Per-mechanic judgment tests.** As each mechanic lands, add its input to the acceptance
+   catalog and a judgment test proving the input produced the right judgment.
+5. **Verify in a live battle.** Blocked on roadmap stage 2 (a controllable fight); the port
+   also cannot be linked on this machine (no 32-bit libgcc), so only compile-checked.
+
+### R-item inputs still to verify
+
+The SZ accepted-input catalog mapped so far is in `port/src/bt3_training.c`
+(`kInputTable`). Still `cond -1` or unverified: FastAvoidance, RevengeCounter, Repel,
+ThrowEscape, Change (member switch), Transform, and StepInSway (condition 25 known, no
+primitive). SuperCounter / ZCounter / GuardUp / GuardDown have known conditions but need
+verified button/command wiring and timing windows.
+
+## Project roadmap (docs/roadmap.md)
+
+1. Finish the fight simulation: mostly done (the fight core is fully C).
+2. Headless simulation on PC: the milestone the training wiring waits on.
+3. Renderer / assets / HUD: largely built.
+4. Menus and everything around the fight.
+5. Netplay: much already built (lobbies, tournaments, spectators).
+
+## Stale docs to refresh
+
+- `docs/open_questions.md`: its "Not started" list is out of date (renderer, sound and the
+  archives are done).
+- `docs/status.md`: still ends with the "matching vs port" decision as pending, which is
+  settled (this repository is the port).
+- Tag the older `FAKE MATCH` functions; fix the `EftGndDust_SpawnPieceEx` prototype in
+  `include/battle/eft_z.h` (floats first).
