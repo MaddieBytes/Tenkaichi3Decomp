@@ -121,6 +121,13 @@ buttons/commands that trigger each action. The remap is a **pure function** (raw
 word), so it is unit-testable without a fight, like the training harness. It is local-input only, so
 it is safe online and in replays (the decisions are unchanged).
 
+**Done (module):** `port/src/bt3_controls.c` + `port/include/bt3_controls.h` — `Bt3Controls_KeyConfig`
+(the 8-entry key array per scheme) and `Bt3Controls_Remap` (eight action buttons -> BTLB_* bits),
+unit-tested in `port/tests/controls/test_controls.c`. Classic = BT3 default `{2,1,0,3,4,5,6,7}`;
+Standard = `{4,1,0,3,6,7,2,5}` (guard R1, charge R2, ascend L1, descend L2). Next: wire it at the
+input layer, add the `controls_scheme` setting and the UI, then the Standard combos (Perception,
+Revenge Counter, supers, Sonic Sway) on top of the action buttons.
+
 ## Where this lives
 
 - The harness and its wiring: `docs/systems/training.md`, `docs/port/README.md` (2026-12-10).
