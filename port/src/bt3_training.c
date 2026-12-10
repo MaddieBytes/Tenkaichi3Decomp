@@ -259,6 +259,8 @@ void Bt3Training_Tick(void *player) {
     state.frames++;
 
     /* Fold observations into judgments. */
+    if (fired & (BT3_TRAIN_UP | BT3_TRAIN_DOWN | BT3_TRAIN_LEFT | BT3_TRAIN_RIGHT))
+        state.judgments |= BT3_JUDGE_ACTION_MOVE;
     if (state.hit_pending) { state.judgments |= BT3_JUDGE_ATTACK_HITS; state.hit_pending = 0; }
     if (state.guard_crash_pending) { state.judgments |= BT3_JUDGE_GUARD_CRASH; state.guard_crash_pending = 0; }
     if (state.avoid_pending || (player && is_evasion_active(player))) {

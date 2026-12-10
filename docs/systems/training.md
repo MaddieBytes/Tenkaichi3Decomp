@@ -63,9 +63,10 @@ it):
 | `ActionPlayed` | action id at `chr+0x948` |
 | `AttackHits` / `DamageReceived` | hit events + member health (`BTL_HEALTH_BAR 10000`) |
 | `GuardCrash` | a hit lands through a guard state (`BtlColl_IsGuarding`), `src/battle/btl_char_hit.c` |
-| `ActionMove` / `ActionAvoid` | movement + evade levels (`+0x1068`/`+0xE00`/`+0xE04`) |
+| `ActionMove` | a direction input (up/down/left/right held), `Bt3Training_AcceptInput` |
+| `ActionAvoid` | the evade hook, or the evade levels (`+0x1068`/`+0xE00`/`+0xE04`) |
 | `ActionElapsedTime` | frames-in-action counter (`chr+0x964`) |
-| `SectionChanged` | animation section change |
+| `SectionChanged` | **not wired**: an animation section change (no field read yet) |
 
 The accepted-input catalog maps onto the 114 action-input ids of `BtlInput_TestAction`
 (`include/battle/btl_char_ctl.h`) and the button/command words (`BTLB_*`, `BTLC_*` in
@@ -114,13 +115,17 @@ The fighter is `0x1600` bytes. Auto-recover calls `BtlMember_AddBlast(chr, amoun
 
 ### Tests
 
-Both are standalone (no game), run under ASan/UBSan, and end with `OK`:
+All are standalone (no game), run under ASan/UBSan, and end with `OK`:
 
 ```
 cc -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -Iport/include \
     port/tests/training/test_training.c -lm -o training_test && ./training_test
 cc -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -Iport/include \
     port/tests/training/test_training_e2e.c -lm -o training_e2e_test && ./training_e2e_test
+cc -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -Iport/include \
+    port/tests/training/test_training_judgments.c -lm -o training_judgments_test && ./training_judgments_test
+cc -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -Iport/include \
+    port/tests/training/test_training_menu.c -lm -o training_menu_test && ./training_menu_test
 ```
 
 - `test_training.c` — the pure logic: input edge-detection (press vs held vs released, the
@@ -129,6 +134,11 @@ cc -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -Iport/include 
   fixture (real memory at the offsets above, not a logic mock) exercises the gate, a blast drill,
   DamageReceived, a timed drill (guard inside vs outside the window), the observation hooks, the
   action judgments and auto-recover.
+- `test_training_judgments.c` — **per-mechanic** coverage, table-driven: each wired input (guard,
+  blast, dash, charge, rush, four directions, vanish) completes its drill, and each implemented
+  judgment (AttackHits, DamageReceived, GuardCrash, ActionMove, ActionAvoid, ActionPlayed,
+  ActionElapsedTime) is raised by its mechanic. `SectionChanged` is not wired, so it is not covered.
+- `test_training_menu.c` — the drill catalog and the pending-drill hand-off.
 
 ### Wiring into the game (implemented)
 

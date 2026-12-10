@@ -26,8 +26,11 @@ The harness is ported and wired (docs/systems/training.md, docs/port/README.md
    tab 10): the `training_harness` toggle (drills in Ultimate Training lessons) and a "Free-practice drill"
    picker (`training_drill`, read at the mode-6 battle start). Drill names come from the catalog
    (`Bt3TrainingMenu_DrillName`).
-5. **Per-mechanic judgment tests.** As each mechanic lands, add its input to the acceptance
-   catalog and a judgment test proving the input produced the right judgment.
+5. **Per-mechanic judgment tests.** DONE (2026-12-10): `port/tests/training/test_training_judgments.c`,
+   table-driven. Each wired input completes its drill; each implemented judgment is raised by its mechanic.
+   Wired `ActionMove` (a direction input) in `Tick` — it was declared but never raised. Not wired and so
+   not covered: `SectionChanged` (needs an animation-section field), and the `SWITCH` input (not in
+   `AcceptInput` yet).
 6. **Verify in a live battle.** Blocked on roadmap stage 2 (a controllable fight); the port
    also cannot be linked on this machine (no 32-bit libgcc), so only compile-checked.
 7. **Step 2: AI chooses mechanics via its rule/action layer.** Probabilistic (the AI picks among

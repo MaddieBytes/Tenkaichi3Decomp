@@ -4751,8 +4751,11 @@ mode is a sandbox with a judgment layer; its own headers (WistfulHopes/SparkingZ
 - **Settings window.** A **Training** tab in the F1 window (`port/src/gs/ui.cpp`, tab 10): the `training_harness`
   toggle and a "Free-practice drill" picker (`training_drill`, read at the mode-6 battle start; drill names from
   `Bt3TrainingMenu_DrillName`).
-- **Checked.** `port/tests/training/test_training.c` (pure logic) and `test_training_e2e.c` (the whole harness
-  through `Bt3Training_Tick` on a fake fighter-memory fixture at the real offsets), both under ASan/UBSan. The
-  module and the three wired files compile with the project's real flags (`-m32 -std=gnu89`/`gnu99` plus
-  soft-float and `-include port_compat.h`). Not yet run in a live battle: the roadmap's headless-simulation stage
-  has not reached a controllable fight, and the port cannot be linked on this machine (no 32-bit libgcc).
+- **Checked.** `port/tests/training/`: `test_training.c` (pure logic), `test_training_e2e.c` (the whole harness
+  through `Bt3Training_Tick` on a fake fighter-memory fixture at the real offsets), `test_training_judgments.c`
+  (per-mechanic, table-driven: each input completes its drill, each judgment is raised by its mechanic) and
+  `test_training_menu.c` (catalog + pending hand-off). All under ASan/UBSan; the module and the wired files also
+  compile with the project's real flags (`-m32 -std=gnu89`/`gnu99` plus soft-float and `-include port_compat.h`).
+  Not yet run in a live battle: the
+  roadmap's headless-simulation stage has not reached a controllable fight, and the port cannot be linked on this
+  machine (no 32-bit libgcc).
