@@ -15,6 +15,9 @@ judgment and a test, so "does it work" is answered by the harness before any fig
 | Sparking Mode | **Max Power Mode**: gauge `maxPower` 0..30000 (`btl_char_member.h:18`), fighter flag 6 = powered-up, `BtlFx_UpdatePowerUpLook`, `BtlCtrl_SetMaxPower` / `BtlMember_AddMaxPower` / `BtlCharApi_IsMaxPowerStart` | exists, needs reworking toward SZ's rules |
 | Dodge / step dodge | vanishing step (actions 0x20..0x23, flags 0x42..0x46, "successful dodge" flags 0x74..0x76), automatic evasions (`dodges` / `dodgesB` counters, `dodgeKind`) | exists, timing/input differs from SZ |
 | Z-Counter / counter | the ported **Z-Counter** family (`bt3_zcounter2.c`), counters at `btl_act_*` | partly ported |
+| **Perception / Super Perception** (time a read to counter or slip an attack) | BT3's counter stance / guard-reaction path (guard kinds, `BtlHit_CheckGuard`, the counter actions) — there is **no** perception read; it is new logic on top of the guard/counter code | new mechanic, not a button swap |
+| **Sonic Sway** (timed guard that sways a melee string back) | BT3's vanish (`0x20..0x23`) and the guard that does not stop the hit; the sway string-back has no BT3 equivalent | new logic on the dodge/guard code |
+| **Super / Ultimate slot choice** (which move a Super input fires) | BT3's technique slots (Blast 2 / Ultimate actions `0x105..0x132`, chosen by direction + the character's move table) | mapping the SZ face buttons to BT3's slots needs the technique-selection logic |
 | Guard / guard crush | guard kinds 1..4, guard results, `Bt3Training_ObserveGuardCrash` | exists |
 | Ki blasts / supers | actions 0xAE..0xB3 blasts, technique actions | exists |
 
@@ -141,9 +144,11 @@ path of `BtlInput_BuildRecord` (`btl_input.c`): for Standard only, the eight act
 `Bt3Controls_Combo`; the direction / stick / R3 bits stay from the mask table. The scheme is cached at
 `BtlInput_Init`, so a change applies from the next fight. Tested by `test_controls.c`.
 
-**Approximation, not exact:** SZ assigns Super 1 / Super 2 / Ultimate to specific face buttons; BT3 chooses
-the technique by the direction held, so here the face button only says "a Super" / "a Skill". Perception
-(Circle) and Sonic Sway (R1 + Circle) are not modelled. Not verified in a played fight.
+**The control scheme is only the input.** What the buttons *do* is battle logic: Perception (Circle), Sonic
+Sway (R1 + Circle) and the exact Super-1/2/Ultimate slot selection are SZ **mechanics**, listed under "What
+BT3 already has" above and built as port modules in the phases below — not control-scheme details. The control
+scheme makes the input available; the mechanic is separate work. (The charge combos here only say "a Super" /
+"a Skill"; the slot is the mechanic.) Not verified in a played fight.
 
 ## Where this lives
 
