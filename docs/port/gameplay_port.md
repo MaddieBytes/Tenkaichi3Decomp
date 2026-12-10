@@ -134,9 +134,16 @@ it is safe online and in replays (the decisions are unchanged).
 - Setting + UI: `controls_scheme` (0 Classic, 1 Standard), a "Control scheme" combo in the F1 window's
   Controls tab (`port/src/gs/ui.cpp`).
 
-Remaining: the Standard **combos** beyond the eight action buttons — Perception (Circle), Revenge Counter
-(R-stick down), R2 + face supers / ultimate, R1 + Circle Sonic Sway. Those need command generation, not a
-key swap.
+**Standard combos (modeled, wired):** `Bt3Controls_Combo` folds the Standard charge combos and the revenge
+counter into the action word — while CHARGE (R2) is held, Square means BLAST (H CHARGE + BLAST = a Super) and
+Circle means GUARD (H CHARGE + GUARD = a Skill); right stick down adds R3 (Revenge Counter). Wired in the pad
+path of `BtlInput_BuildRecord` (`btl_input.c`): for Standard only, the eight action bits are rebuilt from
+`Bt3Controls_Combo`; the direction / stick / R3 bits stay from the mask table. The scheme is cached at
+`BtlInput_Init`, so a change applies from the next fight. Tested by `test_controls.c`.
+
+**Approximation, not exact:** SZ assigns Super 1 / Super 2 / Ultimate to specific face buttons; BT3 chooses
+the technique by the direction held, so here the face button only says "a Super" / "a Skill". Perception
+(Circle) and Sonic Sway (R1 + Circle) are not modelled. Not verified in a played fight.
 
 ## Where this lives
 

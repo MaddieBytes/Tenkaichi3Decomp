@@ -46,6 +46,18 @@ void Bt3Controls_KeyConfig(int scheme, int key[8]);
  * Classic. Pure: no state, no game memory. */
 uint32_t Bt3Controls_Remap(int scheme, uint32_t physical);
 
+/* The full Standard action word including the charge combos and the revenge counter, given the
+ * eight action buttons (BT3_PHYS_*) and rsDown (right stick pressed down this frame). Standard:
+ *   - while CHARGE (R2) is held, Square means BLAST (H CHARGE + BLAST = a Super) and Circle means
+ *     GUARD (H CHARGE + GUARD = a Skill); Triangle is BLAST either way,
+ *   - right stick down adds R3 (BT3's Revenge Counter input),
+ *   - otherwise the Standard key layout.
+ * SZ's face-button-to-slot assignment is not reproduced exactly: BT3 chooses the technique by the
+ * direction held, so the face button only says "a super" / "a skill". Perception (Circle) and
+ * Sonic Sway (R1 + Circle) are not modelled here. Classic returns Bt3Controls_Remap() and no R3.
+ * Pure: no state, no game memory. */
+uint32_t Bt3Controls_Combo(int scheme, uint32_t physical, int rsDown);
+
 #ifdef __cplusplus
 }
 #endif

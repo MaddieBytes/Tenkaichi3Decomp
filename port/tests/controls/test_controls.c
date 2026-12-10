@@ -14,7 +14,7 @@ static int sFailed;
 
 /* Battle action bits (include/battle/btl_input.h). */
 enum { B_GUARD = 0x1u, B_DASH = 0x2u, B_BLAST = 0x4u, B_RUSH = 0x8u, B_CHARGE = 0x200u,
-       B_ASCEND = 0x800u, B_DESCEND = 0x1000u, B_LOCKON = 0x4000u };
+       B_ASCEND = 0x800u, B_DESCEND = 0x1000u, B_R3 = 0x2000u, B_LOCKON = 0x4000u };
 
 static void test_keyconfig(void) {
     int key[8];
@@ -74,11 +74,38 @@ static void test_remap_combos(void) {
     CHECK(Bt3Controls_Remap(99, BT3_PHYS_CIRCLE) == B_GUARD);
 }
 
+static void test_combo(void) {
+    /* Classic has no combos: it is exactly the base remap, no R3. */
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_CLASSIC, BT3_PHYS_SQUARE, 1) == B_RUSH);
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_CLASSIC, BT3_PHYS_R2 | BT3_PHYS_SQUARE, 0) ==
+          Bt3Controls_Remap(BT3_CONTROLS_CLASSIC, BT3_PHYS_R2 | BT3_PHYS_SQUARE));
+    CHECK((Bt3Controls_Combo(BT3_CONTROLS_CLASSIC, 0, 1) & B_R3) == 0);
+
+    /* Standard, no charge: Square rush, Circle lock-on. */
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_SQUARE, 0) == B_RUSH);
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_CIRCLE, 0) == B_LOCKON);
+    /* Standard shoulders: guard R1, ascend L1, descend L2, dash Cross. */
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_R1, 0) == B_GUARD);
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_L1, 0) == B_ASCEND);
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_L2, 0) == B_DESCEND);
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_CROSS, 0) == B_DASH);
+
+    /* Standard, charging (R2 held): Square and Triangle are BLAST (supers), Circle is GUARD (skills). */
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_R2 | BT3_PHYS_SQUARE, 0) == (B_CHARGE | B_BLAST));
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_R2 | BT3_PHYS_TRIANGLE, 0) == (B_CHARGE | B_BLAST));
+    CHECK(Bt3Controls_Combo(BT3_CONTROLS_STANDARD, BT3_PHYS_R2 | BT3_PHYS_CIRCLE, 0) == (B_CHARGE | B_GUARD));
+
+    /* Revenge Counter: right stick down adds R3. */
+    CHECK((Bt3Controls_Combo(BT3_CONTROLS_STANDARD, 0, 1) & B_R3) != 0);
+    CHECK((Bt3Controls_Combo(BT3_CONTROLS_STANDARD, 0, 0) & B_R3) == 0);
+}
+
 int main(void) {
     test_keyconfig();
     test_remap_classic();
     test_remap_standard();
     test_remap_combos();
+    test_combo();
     if (sFailed) { fprintf(stderr, "controls FAILED\n"); return 1; }
     printf("controls OK\n");
     return 0;

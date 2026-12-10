@@ -7,6 +7,7 @@
 #ifdef PORT
 #include "bt3_controls.h"
 extern int Port_Setting(const char *name, int def);
+static int sControlsScheme; /* cached at BtlInput_Init (the setting applies from the next fight) */
 #endif
 
 /*
@@ -93,6 +94,23 @@ u32 BtlInput_RemapButtons(u32 rawHeld, u32 *mask) {
     }
     return out;
 }
+
+#ifdef PORT
+/* The eight action buttons of a raw pad word, in BT3_PHYS_* order (for the control-scheme remap). */
+static u32 Bt3Controls_Physical(u32 raw) {
+    u32 p = 0;
+
+    if (raw & PAD_CIRCLE) p |= BT3_PHYS_CIRCLE;
+    if (raw & PAD_CROSS) p |= BT3_PHYS_CROSS;
+    if (raw & PAD_SQUARE) p |= BT3_PHYS_SQUARE;
+    if (raw & PAD_TRIANGLE) p |= BT3_PHYS_TRIANGLE;
+    if (raw & PAD_L1) p |= BT3_PHYS_L1;
+    if (raw & PAD_L2) p |= BT3_PHYS_L2;
+    if (raw & PAD_R1) p |= BT3_PHYS_R1;
+    if (raw & PAD_R2) p |= BT3_PHYS_R2;
+    return p;
+}
+#endif
 
 /* Resets a frame counter when cond is 0, otherwise counts it up to BTL_COUNT_MAX. */
 void BtlInput_TickCounter(s32 cond, s8 *count) {
@@ -410,6 +428,20 @@ void BtlInput_BuildRecord(BtlInputChr *chr) {
 
         if (raw != NULL) {
             buttons = BtlInput_RemapButtons(raw->rawHeld, raw->mask);
+#ifdef PORT
+            /* Control scheme (SZ Classic / Standard, port/src/bt3_controls.c): the eight action buttons follow
+               the scheme; the direction / stick / R3 bits stay from the mask table. Standard also folds the charge
+               combos (H CHARGE + BLAST = Super, H CHARGE + GUARD = Skill) and the revenge counter (right stick
+               down -> R3) in. Applies to the pad-controlled fighter only; CPU / remote input is injected directly. */
+            if (sControlsScheme == BT3_CONTROLS_STANDARD) {
+                u32 actionMask = BTLB_GUARD | BTLB_DASH | BTLB_BLAST | BTLB_RUSH |
+                                 BTLB_CHARGE | BTLB_ASCEND | BTLB_DESCEND | BTLB_LOCKON;
+
+                buttons = (buttons & ~actionMask) |
+                          Bt3Controls_Combo(sControlsScheme, Bt3Controls_Physical(raw->rawHeld),
+                                            (raw->rawHeld & PAD_RSTICK_DOWN) != 0);
+            }
+#endif
             stick[0] = raw->rawStickX;
             stick[1] = raw->rawStickY;
         }
@@ -495,25 +527,7 @@ void BtlInput_Fetch(BtlInputChr *chr, u32 *outButtons, u32 *outCommands, u8 *sti
 u32 BtlInput_GetKeyMask(BtlInputChr *chr, s32 action) {
     s32 padBit[SAVE_KEY_COUNT] = { PAD_CIRCLE, PAD_CROSS, PAD_SQUARE, PAD_TRIANGLE, PAD_L1, PAD_L2, PAD_R1, PAD_R2 };
     s32 i;
-#ifdef PORT
-    /* Control scheme (SZ Classic / Standard, port/src/bt3_controls.c): Standard replaces the player's key config
-       with its own action layout. Classic (0) is the game's own key config, untouched. Read at the fighter
-       reset that builds the mask table, so a change applies from the next fight. */
-    {
-        int scheme = Port_Setting("controls_scheme", 0);
-        if (scheme != 0) {
-            int key[SAVE_KEY_COUNT];
 
-            Bt3Controls_KeyConfig(scheme, key);
-            for (i = 0; i < SAVE_KEY_COUNT; i++) {
-                if (key[i] == action) {
-                    return padBit[i];
-                }
-            }
-            return 0;
-        }
-    }
-#endif
     for (i = 0; i < SAVE_KEY_COUNT; i++) {
         if (gSaveData->key[chr->player][i] == action) {
             return padBit[i];
@@ -561,6 +575,9 @@ void BtlInput_BuildMaskTable(BtlInputChr *chr) {
 
 /* Sets up the fighter's input: builds the mask table. */
 void BtlInput_Init(BtlInputChr *chr) {
+#ifdef PORT
+    sControlsScheme = Port_Setting("controls_scheme", 0);
+#endif
     BtlInput_BuildMaskTable(chr);
 }
 

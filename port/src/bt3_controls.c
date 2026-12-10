@@ -46,3 +46,25 @@ uint32_t Bt3Controls_Remap(int scheme, uint32_t physical) {
     }
     return out;
 }
+
+uint32_t Bt3Controls_Combo(int scheme, uint32_t physical, int rsDown) {
+    uint32_t out = 0;
+    int charge;
+
+    if (scheme != BT3_CONTROLS_STANDARD) return Bt3Controls_Remap(scheme, physical);
+
+    charge = (physical & BT3_PHYS_R2) != 0;
+    if (charge) out |= kActionBit[5];                    /* CHARGE (R2) */
+    if (physical & BT3_PHYS_R1) out |= kActionBit[2];    /* GUARD (R1) */
+    if (physical & BT3_PHYS_L1) out |= kActionBit[6];    /* ASCEND (L1) */
+    if (physical & BT3_PHYS_L2) out |= kActionBit[7];    /* DESCEND (L2) */
+    if (physical & BT3_PHYS_CROSS) out |= kActionBit[1]; /* DASH (Cross) */
+    if (physical & BT3_PHYS_TRIANGLE) out |= kActionBit[3]; /* BLAST (Triangle), a Super while charging */
+    /* Square: rush normally, BLAST while charging (H CHARGE + BLAST = a Super). */
+    if (physical & BT3_PHYS_SQUARE) out |= kActionBit[charge ? 3 : 0];
+    /* Circle: lock-on normally, GUARD while charging (H CHARGE + GUARD = a Skill). */
+    if (physical & BT3_PHYS_CIRCLE) out |= kActionBit[charge ? 2 : 4];
+    /* Right stick down: Revenge Counter, BT3's R3 (BTLB_R3). */
+    if (rsDown) out |= 0x00002000u;
+    return out;
+}
