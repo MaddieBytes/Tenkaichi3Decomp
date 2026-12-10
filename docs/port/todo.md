@@ -1,7 +1,8 @@
 # Port: current task list
 
 Living list of open work. Big-picture order is `docs/roadmap.md`; port history is
-`docs/port/README.md`. This file is the short, actionable version.
+`docs/port/README.md`. This file is the short, actionable version. The plan to port Sparking
+ZERO's battle mechanics (Sparking Mode, dodges, counters) is `docs/port/gameplay_port.md`.
 
 ## Training harness (active)
 
