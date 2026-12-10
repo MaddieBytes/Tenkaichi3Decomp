@@ -4710,3 +4710,38 @@ the repository's own license). Its six files are `port/src/bt3_{zcounter2,bombar
   the fixes off and with them on (on, the CPU fighters never reach the Z Counter's movement input: no capture; the
   demo is not a replay). A fight with the fixes on, played by a person, is still to be done (the package's author did
   not play one either).
+
+## Training mode: a Sparking ZERO-style judgment layer (2026-12-10)
+
+The first feature aimed at the game modes, not the fight simulation or the renderer. Sparking ZERO's training
+mode is a sandbox with a judgment layer; its own headers (WistfulHopes/SparkingZERO_ModProject,
+`Source/SS/Public`) name the pieces: `EBattlePracticeAcceptedInputsType` (the 75-entry accepted-input catalog),
+`EBattlePracticeJudgmentType` (nine judgments), `EBattlePracticeInputFailureType` (feedback) and
+`EAutoRecoverSpGaugeAndSkillStockType`. This ports the judgment layer, not the UI. New code:
+`port/src/bt3_training.c` + `port/include/bt3_training.h`; the baseline and the SZ-to-BT3 mapping are in
+`docs/systems/training.md`.
+
+- **What it maps onto.** The nine judgments read state BT3 already has: the action id (`chr+0x948`), the
+  frames-in-action counter (`+0x964`), member health (`+0x9A4 + n*0xA4 + 0x40`), the per-frame input buttons
+  (`+0x940`) and the evade counters. No new engine state.
+- **Shape.** Pure logic (input edge-detection, drill-result evaluation with a timing window and a time limit)
+  is unit-tested; the live layer reads the fighter's own fields at their PS2 offsets, the way `bt3_zcounter2.c`
+  does. Gated by its own module state, not the ranked `Bt3GameplayRules` bit: training is an offline sandbox.
+- **Wired in `#ifdef PORT`** (the PS2 build unchanged; every added line inside a guard, checked by diff):
+  - `src/battle/btl_char_mgr.c` — begin at roster allocation for a training battle only (`Battle_GetMode() ==
+    BTL_MODE_TRAINING`), never online; end at free.
+  - `src/battle/battle.c` — `Bt3Training_Tick` once per frame after input, for `BtlChar_Get(Battle_GetHumanSide())`.
+  - `src/battle/btl_char_hit.c` — `ObserveIncomingAttack` (the dummy's connecting attack, `chr->side !=
+    Battle_GetHumanSide()`), `ObserveHit` (a hit stored as the pending target), `ObserveAvoid` (the defender took
+    no hit). The `ObserveGuardCrash` hook is built and tested but not wired: a precise guard-break point needs the
+    guard-endurance mechanic identified first.
+- **Free play.** With no drill selection UI yet, a training battle runs the harness with target input 0: judgment
+  tracking and blast-gauge auto-recover (`BtlMember_AddBlast` each frame), no pass/fail. A drill configures a
+  target input, a dummy behaviour and a timing window when the UI lands. Dummy-behaviour scripting
+  (`BT3_DUMMY_ATTACK` / `GUARD` / `VANISH`, a rule pushed into the level -1 dummy's single list in
+  `src/battle/btl_ai_act.c`) is future work.
+- **Checked.** `port/tests/training/test_training.c` (pure logic) and `test_training_e2e.c` (the whole harness
+  through `Bt3Training_Tick` on a fake fighter-memory fixture at the real offsets), both under ASan/UBSan. The
+  module and the three wired files compile with the project's real flags (`-m32 -std=gnu89`/`gnu99` plus
+  soft-float and `-include port_compat.h`). Not yet run in a live battle: the roadmap's headless-simulation stage
+  has not reached a controllable fight, and the port cannot be linked on this machine (no 32-bit libgcc).
