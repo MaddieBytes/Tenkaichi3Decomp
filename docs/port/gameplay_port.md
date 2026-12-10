@@ -140,6 +140,25 @@ numbers (placeholders until SZ's data). Tested by `port/tests/evasion`.
 **Nothing is wired** (needs a running fight). The frame counters (`framesSinceStep`, `framesToImpact`) are the
 same kind the Perception/counter logic uses, so a single battle-side input eventually feeds all of them.
 
+## Mechanic 5: Offensive combos (Rush Chain, Smash, launchers, Vanishing Assault)
+
+SZ's offence (official guide): **Rush Chain** (Square 1..4 times, then Triangle for a character-dependent
+finisher); **Smash / Power Smash** (hold Square; a full charge knocks back); **Lift Strike** (Square + Up +
+Triangle) and **Grand Slash** (Square + Down + Triangle); **Vanishing Assault** (X + Square).
+
+Decision, pure and tested: `port/src/bt3_offense.c` — `Bt3Offense_Decide(params, &state, input, &result)`
+updates a small state (chain length, Square charge frames, previous held) and returns which action starts:
+- X + Square -> **Vanishing Assault**;
+- Triangle after a chain >= 1 -> **finisher** (Up = **Lift**, Down = **Grand Slash**), with the chain length;
+- Square released after `smashCharge` frames -> **Smash**, after `powerCharge` -> **Power Smash**;
+- a short Square tap -> a **Rush** link, chain grows to `maxChain` (4).
+Which finisher a chain lands is per character (the Rush* variants); this is the generic decision. Numbers in
+`Bt3OffenseParams` (placeholders until SZ's data). Tested by `port/tests/offense`.
+
+The follow-up matrix (Vanishing Attack after an Assault, Dragon Homing, Lightning Attack, Burst Meteor after a
+Z-Burst) is the next expansion here; it needs a "follow-up available" flag from the battle and is more
+character-dependent. Not wired yet.
+
 ## The R-item catalog (the mapping, started)
 
 The 17 SZ accepted inputs already mapped live in `port/src/bt3_training.c` (`kInputTable`) and are the
