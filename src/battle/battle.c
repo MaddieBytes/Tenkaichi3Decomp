@@ -4,6 +4,11 @@
 #include "sys/dma.h"
 #include "sys/job.h"
 #include "sys/pad.h"
+#ifdef PORT
+#include "bt3_training.h"
+extern s32 Battle_GetHumanSide(void);
+extern void *BtlChar_Get(s32 idx);
+#endif
 
 /*
  * Battle scene top level, 0x12B570..0x12BD58. The frame order, the pause/restart/exit protocol and the
@@ -186,8 +191,19 @@ s32 Battle_Term(void) {
 s32 Battle_Update(void) {
     s32 i;
     s32 singleView;
+#ifdef PORT
+    s32 humanSide;
+#endif
 
     BtlChars_UpdateInput();
+#ifdef PORT
+    /* Training harness: once per frame, after input is fetched and before the fighters' actions are decided (a
+       training battle only; Bt3Training_Active is set at roster allocation and cleared at free). */
+    if (Bt3Training_Active()) {
+        humanSide = Battle_GetHumanSide();
+        if (humanSide >= 0) Bt3Training_Tick(BtlChar_Get(humanSide));
+    }
+#endif
     BtlChars_UpdateMain();
     BtlScene_Update();
     EftDet_Update();

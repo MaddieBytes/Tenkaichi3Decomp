@@ -3,6 +3,8 @@
 #ifdef PORT
 #include "bt3_zcounter2.h"
 #include "bt3_gameplay_rules.h"
+#include "bt3_training.h"
+extern s32 Battle_GetHumanSide(void);
 #endif
 
 /* Fighter hit resolution, 0x1C7B30-0x1CA6D0. The frame flow and the structures are in battle/btl_char_hit.h.
@@ -1059,16 +1061,29 @@ void BtlHit_TestHit(HitChr *chr) {
             ok = 1;
         }
         if (ok) {
+#ifdef PORT
+            /* Training harness: the dummy's attack is connecting this frame (not the player's own). */
+            if (Bt3Training_Active() && chr->side != Battle_GetHumanSide()) {
+                Bt3Training_ObserveIncomingAttack(chr);
+            }
+#endif
             BtlChar_SetHeldFlag(chr, 0x60);
             if (BtlHit_IsVoid(chr, opp) || BtlHit_CheckDodge(chr, opp) || BtlHit_CheckArmor(chr, opp) ||
                 BtlHit_CheckRepel(chr, opp)) {
                 BtlChar_SetHeldFlag(chr, 0x5C);
+#ifdef PORT
+                /* The defender took no hit (dodge / void / armour / repel): a training "avoided". */
+                if (Bt3Training_Active()) Bt3Training_ObserveAvoid(opp);
+#endif
             } else if (BtlHit_CheckGuard(chr, opp, &full)) {
                 if (full) {
                     BtlMember_Damage(opp, BtlAtk_GetGuardDamage(chr), 0xC);
                 }
             } else if (!BtlHit_CheckThrowBreak(chr, opp)) {
                 st->target = oppIdx;
+#ifdef PORT
+                if (Bt3Training_Active()) Bt3Training_ObserveHit(chr, opp);
+#endif
             }
         }
     }
