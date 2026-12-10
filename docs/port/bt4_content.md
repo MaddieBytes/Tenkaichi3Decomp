@@ -63,3 +63,26 @@ Read BT4decomp's `bt4_*` files and `bt4_disc.py`, diff them against our tree (sa
 merge plan. That tells us exactly how much of route **A** is a merge versus new work, and whether route **B**
 is worth doing per character. It is research we can do now (GitHub, no game data needed); building and the
 ISO come later.
+
+## Found: the BT4 disc is here, and its archive format
+
+The BT4 ISO (`DBZBT4PS2B14REV2.rar` -> `SLUS_219.78.DBZBT4B14REV2.iso`, 5.4 GB) is a **B14 Rev2, Spanish**
+image: `port/tools/bt4_disc.py`'s `identify()` returns `es`, and the three base programs match the profile's
+SHA-1s. So this is the exact build BT4decomp supports.
+
+**BT4's archives are not plain CRI AFS.** `DATA/PZS4US*.AFS` do not start with `AFS\0`; they are the game's
+files **concatenated with no per-file header**. The split table lives in **`BIN/DBZ4.BIN`** (BT4's index): for
+each part, find the string `pzs4usN.afs\0`, take the 16-byte header at `string-16` = `{0, 0x11A+count*2,
+count, count}`, and a `u16` sector count per entry at `+0x11A`. Entry `i` is `sectors[i]*2048` bytes,
+contiguous; it is written as `pzs4usN/0000i.bin`. (This is exactly what BT4decomp's `port/setup/native.cpp`
+`step_data` does; its `port/tools/extract_disc.py` is the BT3 AFS one and does not apply.)
+
+Verified by splitting `PZS4US0.AFS`: **50,503 files** (table valid). The other parts parse too:
+`PZS4US1` 3,400, `PZS4US2` 32,774, `PZS4US3` 30,000. Extracted to the gitignored `port/build/bt4/`
+(`afs_src/` the raw AFS, `afs/pzs4us0/` the loose files). bsdtar reads the ISO fine (7z refuses the AFS);
+`SLUS_219.78` extracts as a valid PS2 ELF.
+
+**Next:** extract parts 1..3 the same way, then identify which file ids are characters / models / animations.
+The loose files are BT3-engine assets (some are `Bpe_Decode`d at runtime, see `docs/systems/files_and_assets.md`);
+the id -> character mapping comes from BT4's roster / move data (`bt4_private_moves.inc`, `bt4_balance.h`) or
+content probing.
