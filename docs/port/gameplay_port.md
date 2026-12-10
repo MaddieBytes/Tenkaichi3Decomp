@@ -59,6 +59,29 @@ The full SZ enum is 75 entries; the catalog grows as each is verified.
 - Nothing here is verifiable in a played fight until the roadmap's headless-simulation stage runs a
   controllable battle (`docs/port/todo.md` item 6, paused). The drills + tests are the stand-in.
 
+## Existing reference: BT3-SparkingControls (vini2227)
+
+<https://github.com/vini2227/BT3-SparkingControls> — a launcher/helper **for Tenkaichi3Decomp**
+that remaps the controller to a Sparking-ZERO-style layout and draws a battle HUD (attack panel,
+transformation / switch cards). C# + a native library, runtime patch, AGPL-3.0.
+
+- **It changes controls and HUD, not battle logic.** Its README: "BT3's original animations, damage,
+  Ki costs, range, character abilities and combat timing windows still apply… does not reproduce every
+  ZERO mechanic." It does not add ZERO's Perception / Super Perception; it maps them onto BT3's own
+  counter stance, vanish, and Emergency Blaster Wave.
+- **Hook point:** `Port_PadRead` (a *port* symbol, `port/src/gs/gs_input.c`) — it remaps the input
+  packet before BT3's `BtlInput_BuildCommands` / `BtlInput_TestAction`. Since this is our port, the
+  same remap can be done in source, at `Port_PadRead` and `btl_input.c` (`BtlInput_RemapButtons`).
+- **Its SZ-style layout (README):** Square rush, Triangle Ki blasts, X movement/dash, R2 charge,
+  L1 ascend, L2 descend, R1 guard, R1+Square grab, R1+direction vanish, Circle counter stance
+  ("Perception"), R2+Square/Triangle Supers, R2+Circle Ultimate, R2+D-pad skills, R3 Emergency
+  Blaster Wave, cards for transform/fuse/switch.
+- **It gives us:** the community's SZ→BT3 control mapping, proof it runs on this port, and the exact
+  hook points and symbols. **It is not a source of SZ battle logic** — for real logic changes
+  (Sparking Mode behaviour, dash/dodge rework, disabling BT3-only mechanics) we build at the same
+  layers (input, `BtlDecide_*`) in source. Its symbols dump
+  (`desenvolvimento/analysis/symbols.json`) names the BT3 functions involved.
+
 ## Where this lives
 
 - The harness and its wiring: `docs/systems/training.md`, `docs/port/README.md` (2026-12-10).
