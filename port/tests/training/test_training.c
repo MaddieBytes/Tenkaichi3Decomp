@@ -40,7 +40,7 @@ static void test_accept_input(void) {
     CHECK(Bt3Training_AcceptInput(0, T_BLAST) == BT3_TRAIN_BLAST);
     CHECK(Bt3Training_AcceptInput(0, T_DASH) == BT3_TRAIN_DASH);
     CHECK(Bt3Training_AcceptInput(0, T_CHARGE) == BT3_TRAIN_CHARGE);
-    CHECK(Bt3Training_AcceptInput(0, T_RUSH) == BT3_TRAIN_RUSH);
+    CHECK(Bt3Training_AcceptInput(0, T_RUSH) == (BT3_TRAIN_RUSH | BT3_TRAIN_SMASH));
     /* Held from before is not a press. */
     CHECK(Bt3Training_AcceptInput(T_GUARD, T_GUARD) == BT3_TRAIN_NONE);
     CHECK((Bt3Training_AcceptInput(T_BLAST, T_BLAST | T_UP) & BT3_TRAIN_BLAST) == 0);
@@ -65,6 +65,7 @@ static void test_accept_input(void) {
     CHECK((Bt3Training_AcceptInput(0, 0x1000u) & BT3_TRAIN_DESCEND) != 0);
     CHECK((Bt3Training_AcceptInput(T_LEFT, T_LEFT | T_DASH) & BT3_TRAIN_STEP) != 0);
     CHECK((Bt3Training_AcceptInput(0, T_DASH) & BT3_TRAIN_STEP) == 0); /* dash alone is a short dash */
+    CHECK((Bt3Training_AcceptInput(0, T_RUSH) & BT3_TRAIN_SMASH) != 0); /* rush held = smash */
 }
 
 static void test_accept_command(void) {
@@ -80,6 +81,9 @@ static void test_accept_command(void) {
     CHECK((Bt3Training_AcceptCommand(0x00008000u) & BT3_TRAIN_SKILL) != 0);
     CHECK((Bt3Training_AcceptCommand(0x00000200u) & BT3_TRAIN_ULTIM) != 0);
     CHECK((Bt3Training_AcceptCommand(0x00000100u) & BT3_TRAIN_ULTIM) == 0); /* not a charge-blast bit */
+    /* Dragon dash: charge+dash (DASH_CHARGE_P 0x2 / DASH_CHARGE_H 0x8). */
+    CHECK((Bt3Training_AcceptCommand(0x00000002u) & BT3_TRAIN_DRAGONDASH) != 0);
+    CHECK((Bt3Training_AcceptCommand(0x00000008u) & BT3_TRAIN_DRAGONDASH) != 0);
 }
 
 static void test_evaluate_result(void) {

@@ -79,7 +79,44 @@ static const struct Bt3TrainingInputDef kInputTable[] = {
     { "Repel",          BT3_TRAIN_NONE,   -1, "verify BT3 input" },
     { "ThrowEscape",    BT3_TRAIN_NONE,   -1, "verify BT3 input" },
     { "Change",         BT3_TRAIN_SWITCH, -1, "member switch: the BTLC_SWITCH command (rush + held direction)" },
-    { "Transform",      BT3_TRAIN_NONE,   -1, "verify BT3 input" }
+    { "Transform",      BT3_TRAIN_NONE,   -1, "verify BT3 input" },
+    { "DragonDash",     BT3_TRAIN_DRAGONDASH, 20, "hold CHARGE + dash (conditions 20, 21 = DASH_CHARGE)" },
+    { "ZBurstDash",     BT3_TRAIN_NONE,   92, "double dash + charge (condition 92 DASH_TAP2); verify" },
+    { "Soar",           BT3_TRAIN_ASCEND, -1, "flight up (H ASCEND)" },
+    { "Swoop",          BT3_TRAIN_DESCEND,-1, "flight down (H DESCEND)" },
+    { "SmashPassive",   BT3_TRAIN_NONE,   -1, "SZ passive; no input" },
+    { "WallPassive",    BT3_TRAIN_NONE,   -1, "SZ passive; no input" },
+    { "DragonDashPassive", BT3_TRAIN_NONE,-1, "SZ passive; no input" },
+    { "MoveStandup",    BT3_TRAIN_NONE,   -1, "get up from down; verify BT3 recovery" },
+    { "RushFLK",        BT3_TRAIN_NONE,   -1, "rush variant (Flying Kicks); character-specific" },
+    { "RushSCN",        BT3_TRAIN_NONE,   -1, "rush variant; character-specific" },
+    { "RushHFN",        BT3_TRAIN_NONE,   -1, "rush variant; character-specific" },
+    { "RushRHNR",       BT3_TRAIN_NONE,   -1, "rush variant; character-specific" },
+    { "RushLFN",        BT3_TRAIN_NONE,   -1, "rush variant; character-specific" },
+    { "RushGSN",        BT3_TRAIN_NONE,   -1, "rush variant; character-specific" },
+    { "PowerSmash",     BT3_TRAIN_SMASH,  -1, "hold rush; verify the charge timing" },
+    { "JustSmash",      BT3_TRAIN_NONE,   -1, "timed smash; verify" },
+    { "FullPowerSmash", BT3_TRAIN_SMASH,  -1, "fully charged smash; verify" },
+    { "DragonDashAttack", BT3_TRAIN_NONE, -1, "attack during dragon dash; verify" },
+    { "DragonHoming",   BT3_TRAIN_NONE,   -1, "chase follow-up; verify" },
+    { "DragonSmash",    BT3_TRAIN_NONE,   -1, "follow-up; verify" },
+    { "BurstSmash",     BT3_TRAIN_NONE,   -1, "follow-up; verify" },
+    { "LightningAttack",BT3_TRAIN_NONE,   -1, "follow-up (Circle); verify" },
+    { "ChaseChange",    BT3_TRAIN_NONE,   -1, "change target in a chase; verify" },
+    { "Ascertain",      BT3_TRAIN_NONE,   -1, "Perception (new mechanic; battle logic)" },
+    { "SuperAscertain", BT3_TRAIN_NONE,   -1, "Super Perception (new mechanic; battle logic)" },
+    { "SparkingRush",   BT3_TRAIN_NONE,   -1, "Sparking-only rush; unlock" },
+    { "HyperSmash",     BT3_TRAIN_NONE,   -1, "Sparking smash; unlock" },
+    { "HighSpeedMove",  BT3_TRAIN_NONE,   -1, "Sparking movement; unlock" },
+    { "SuperHighSpeedMove", BT3_TRAIN_NONE,-1, "Sparking movement; unlock" },
+    { "BlastCombo",     BT3_TRAIN_NONE,   -1, "Sparking blast string; unlock" },
+    { "SparkingCombo",  BT3_TRAIN_NONE,   -1, "Sparking-only combo; unlock" },
+    { "BurstMeteor",    BT3_TRAIN_NONE,   -1, "Triangle+Square after Z-burst; verify" },
+    { "DashAttack",     BT3_TRAIN_NONE,   -1, "dash attack (BT3 0x47..0x6F?); verify" },
+    { "DashRising",     BT3_TRAIN_NONE,   -1, "dash attack variant; verify" },
+    { "DashBlow",       BT3_TRAIN_NONE,   -1, "dash attack variant; verify" },
+    { "DownThrow",      BT3_TRAIN_NONE,   -1, "ground throw; verify" },
+    { "ParrySmash",     BT3_TRAIN_NONE,   -1, "smash parry; verify" }
 };
 
 static struct {
@@ -148,6 +185,7 @@ uint32_t Bt3Training_AcceptInput(uint32_t prev_buttons, uint32_t cur_buttons) {
         (cur_buttons & 0x000000F0u)) fired |= BT3_TRAIN_VANISH;
     /* Held movement/shoulders (conditions read from the button word). */
     if (cur_buttons & 0x000000F0u) fired |= BT3_TRAIN_MOVE;    /* any direction held (NormalMove) */
+    if (cur_buttons & 0x00000008u) fired |= BT3_TRAIN_SMASH;   /* BTLB_RUSH held (smash) */
     if (cur_buttons & 0x00000800u) fired |= BT3_TRAIN_ASCEND;  /* BTLB_ASCEND held */
     if (cur_buttons & 0x00001000u) fired |= BT3_TRAIN_DESCEND; /* BTLB_DESCEND held */
     /* Step: dash pressed while a direction is held (ShortDash is the dash press alone). */
@@ -165,6 +203,8 @@ uint32_t Bt3Training_AcceptCommand(uint32_t commands) {
     if (commands & (0x00004000u | 0x00008000u)) fired |= BT3_TRAIN_SKILL;
     /* Super / ultimate: hold CHARGE, press BLAST (conditions 108..110 = CHARGE_BLAST / _U / _D). */
     if (commands & (0x00000200u | 0x00000400u | 0x00000800u)) fired |= BT3_TRAIN_ULTIM;
+    /* Dragon dash: hold CHARGE and dash (BTLC_DASH_CHARGE_P 0x2 / DASH_CHARGE_H 0x8; conditions 20, 21). */
+    if (commands & 0x0000000Au) fired |= BT3_TRAIN_DRAGONDASH;
     return fired;
 }
 

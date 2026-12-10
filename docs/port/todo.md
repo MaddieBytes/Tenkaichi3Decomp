@@ -41,10 +41,11 @@ The harness is ported and wired (docs/systems/training.md, docs/port/README.md
 ### R-item inputs still to verify
 
 The authoritative checklist is `docs/port/sz_input_checklist.md` — SZ's own
-`EBattlePracticeAcceptedInputsType` (67 inputs). `port/src/bt3_training.c` (`kInputTable`) now covers
-**30**; **37 remain** (DragonDash, ZBurstDash, Soar, Swoop, the passives, the six Rush* variants, the
-smash family, DragonHoming/Smash, LightningAttack, BurstMeteor, SparkingRush/Combo, HighSpeedMove,
-ParrySmash, Ascertain/SuperAscertain, DownThrow, ...). That doc also lists where to search for the
+`EBattlePracticeAcceptedInputsType` (67 inputs). All 67 are now catalogued in `kInputTable`
+(`port/src/bt3_training.c`): **27 have a drill (D)** — a BT3_TRAIN_ primitive and a test; **40 are
+catalogued only (C)** — SZ-only (Perception, the Sparking set, passives, the Rush* variants, the dash /
+follow-up family) or the BT3 input is still to confirm (Throw, StepInSway, FastAvoidance, Transform,
+Repel, RevengeCounter, ThrowEscape, ...). The checklist splits them and lists where to search for the
 rest (the `EKoratAction*`/`EBattleStatus` enums, SZ's UE data tables via FModel/UAssetAPI, and the
 in-game Command List).
 

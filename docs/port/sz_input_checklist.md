@@ -2,74 +2,77 @@
 
 Source: `Source/SS/Public/EBattlePracticeAcceptedInputsType.h` in
 [WistfulHopes/SparkingZERO_ModProject](https://github.com/WistfulHopes/SparkingZERO_ModProject) (branch
-`MLReleaseCandidate`). This is Sparking ZERO's **own** enum of every input its training mode can watch —
-the game's definition of its battle inputs, and the canonical checklist this port measures against.
+`MLReleaseCandidate`). Sparking ZERO's **own** enum of every input its training mode can watch — the
+canonical checklist this port measures against.
 
-**67 inputs** (the header has `None` plus these 67; earlier notes said "75", which was wrong). The catalog
-`kInputTable` (`port/src/bt3_training.c`) now lists **30** of them; **37** remain. A `M` means catalogued in
-`kInputTable` (an accepted input / drill) — some of those still have the BT3 input unverified (`cond -1`).
+**67 inputs** (the header has `None` plus these 67). All 67 are now catalogued in `kInputTable`
+(`port/src/bt3_training.c`):
+- **D** = a BT3 acceptance primitive exists (a `BT3_TRAIN_*` bit from `AcceptInput`/`AcceptCommand`) and a
+  drill/test covers it — **27**.
+- **C** = catalogued only: no BT3 primitive yet — either SZ-only with no BT3 analogue, or the BT3 input is
+  still to confirm (`cond -1` in `kInputTable`) — **40**.
 
 | # | enum | | # | enum | |
 |---|---|---|---|---|---|
-| 1 | NormalMove | M | 35 | RushHFN | — |
-| 2 | Step | M | 36 | RushRHNR | — |
-| 3 | ShortDash | M | 37 | RushLFN | — |
-| 4 | Jump | M | 38 | RushGSN | — |
-| 5 | MoveUp | M | 39 | PowerSmash | — |
-| 6 | MoveDown | M | 40 | JustSmash | — |
-| 7 | RushAttack | M | 41 | FullPowerSmash | — |
-| 8 | RushInAttack | M | 42 | VanishingAssault | M |
-| 9 | SmashAttack | M | 43 | DragonDashAttack | — |
-| 10 | Guard | M | 44 | DragonHoming | — |
-| 11 | GuardUp | M | 45 | DragonSmash | — |
-| 12 | GuardDown | M | 46 | BurstSmash | — |
-| 13 | Throw | M | 47 | VanishingAttack | M |
-| 14 | Charge | M | 48 | LightningAttack | — |
-| 15 | RushKidan | M | 49 | ChaseChange | — |
-| 16 | SmashKidan | M | 50 | Ascertain | — |
-| 17 | Repel | M | 51 | SuperAscertain | — |
-| 18 | RevengeCounter | M | 52 | SuperCounter | M |
-| 19 | ThrowEscape | M | 53 | ZCounter | M |
-| 20 | Skill | M | 54 | SparkingRush | — |
-| 21 | Blast | M | 55 | HyperSmash | — |
-| 22 | UltimateBlast | M | 56 | HighSpeedMove | — |
-| 23 | Change | M | 57 | SuperHighSpeedMove | — |
-| 24 | Transform | M | 58 | BlastCombo | — |
-| 25 | DragonDash | — | 59 | SparkingCombo | — |
-| 26 | ZBurstDash | — | 60 | StepInSway | M |
-| 27 | Soar | — | 61 | BurstMeteor | — |
-| 28 | Swoop | — | 62 | DashAttack | — |
-| 29 | SmashPassive | — | 63 | DashRising | — |
-| 30 | WallPassive | — | 64 | DashBlow | — |
-| 31 | DragonDashPassive | — | 65 | DownThrow | — |
-| 32 | MoveStandup | — | 66 | FastAvoidance | M |
-| 33 | RushFLK | — | 67 | ParrySmash | — |
-| 34 | RushSCN | — | | | |
+| 1 | NormalMove | D | 35 | RushHFN | C |
+| 2 | Step | D | 36 | RushRHNR | C |
+| 3 | ShortDash | D | 37 | RushLFN | C |
+| 4 | Jump | D | 38 | RushGSN | C |
+| 5 | MoveUp | D | 39 | PowerSmash | D |
+| 6 | MoveDown | D | 40 | JustSmash | C |
+| 7 | RushAttack | D | 41 | FullPowerSmash | D |
+| 8 | RushInAttack | C | 42 | VanishingAssault | D |
+| 9 | SmashAttack | D | 43 | DragonDashAttack | C |
+| 10 | Guard | D | 44 | DragonHoming | C |
+| 11 | GuardUp | D | 45 | DragonSmash | C |
+| 12 | GuardDown | D | 46 | BurstSmash | C |
+| 13 | Throw | C | 47 | VanishingAttack | D |
+| 14 | Charge | D | 48 | LightningAttack | C |
+| 15 | RushKidan | D | 49 | ChaseChange | C |
+| 16 | SmashKidan | D | 50 | Ascertain | C |
+| 17 | Repel | C | 51 | SuperAscertain | C |
+| 18 | RevengeCounter | C | 52 | SuperCounter | D |
+| 19 | ThrowEscape | C | 53 | ZCounter | D |
+| 20 | Skill | D | 54 | SparkingRush | C |
+| 21 | Blast | D | 55 | HyperSmash | C |
+| 22 | UltimateBlast | D | 56 | HighSpeedMove | C |
+| 23 | Change | D | 57 | SuperHighSpeedMove | C |
+| 24 | Transform | C | 58 | BlastCombo | C |
+| 25 | DragonDash | D | 59 | SparkingCombo | C |
+| 26 | ZBurstDash | C | 60 | StepInSway | C |
+| 27 | Soar | D | 61 | BurstMeteor | C |
+| 28 | Swoop | D | 62 | DashAttack | C |
+| 29 | SmashPassive | C | 63 | DashRising | C |
+| 30 | WallPassive | C | 64 | DashBlow | C |
+| 31 | DragonDashPassive | C | 65 | DownThrow | C |
+| 32 | MoveStandup | C | 66 | FastAvoidance | C |
+| 33 | RushFLK | C | 67 | ParrySmash | C |
+| 34 | RushSCN | C | | | |
 
-**37 inputs are still `—`**, mostly SZ-specific: DragonDash, ZBurstDash, Soar, Swoop, the passives, the six
-`Rush*` speed-move variants, the smash family (PowerSmash/JustSmash/FullPowerSmash/ParrySmash), the follow-ups
-(DragonDashAttack/Homing/Smash, BurstSmash, LightningAttack, BurstMeteor, DashAttack/Rising/Blow, DownThrow),
-the Sparking-only ones (SparkingRush, SparkingCombo, HighSpeedMove/SuperHighSpeedMove, BlastCombo), and the
-defensive read inputs (Ascertain, SuperAscertain, ChaseChange, MoveStandup).
+The **40 C** entries fall into three kinds:
+- **SZ-only / new mechanics** (no BT3 analogue): Ascertain, SuperAscertain (Perception), the Sparking-only
+  set (SparkingRush, HyperSmash, HighSpeedMove, SuperHighSpeedMove, BlastCombo, SparkingCombo), the passives
+  (Smash/Wall/DragonDashPassive), ZBurstDash, DragonDashAttack/Homing/Smash, BurstSmash, BurstMeteor,
+  LightningAttack, ChaseChange, ParrySmash, the six `Rush*` variants (character-specific).
+- **BT3 input not yet confirmed** (`cond -1`): Throw, RushInAttack, StepInSway, FastAvoidance, Transform,
+  Repel, RevengeCounter, ThrowEscape, JustSmash, MoveStandup, DashAttack/Rising/Blow, DownThrow.
+- **Mechanic, not an input edge**: some of the above are state, not a button.
 
 ## Where else to search (beyond this enum)
 
 - **Action / state enums** — `Source/SS/Public/EKoratAction*.h`, `ECharacterBattleState.h`, `EBattleStatus.h`,
-  `EBattleSettleAttackType.h`. These say what an input *does* and the fighter states (the SZ side of a
-  keep / disable disposition).
-- **Per-character move sets** — SZ's Unreal data tables (`FModel` / `UAssetAPI` / `repak` on the `.pak` files),
-  or the in-game Command List; the modding community publishes dumps. This gives each character's
-  Skills / Supers / Ultimates.
-- **The numbers themselves** — damage, timings, gauge rates and window lengths are **variables in UE5
-  Blueprints / data assets**, not source. Getting SZ-exact values means extracting them (UAssetAPI against the
-  Blueprint CDO, or data-table dumps) and feeding them in as data; see `docs/port/gameplay_port.md` "Data".
-  The port's constants are placeholders until then.
-- **In-game Command List** — SZ's pause / training move list, per character.
-- **Community references** — a Sparking ZERO wiki / move-list database, to confirm names and inputs.
+  `EBattleSettleAttackType.h`. What an input *does* and the fighter states (the SZ side of a keep/disable).
+- **Per-character move sets** — SZ's Unreal data tables (`FModel` / `UAssetAPI` / `repak`), or the in-game
+  Command List; the modding community publishes dumps. A character is `FKoratCharacterDataList` (an `FName`
+  key) + DataTable row + per-character Blueprint (`ASSCharacter`), loaded via `FCharaReaderLoadData`.
+- **The numbers themselves** — damage, timings, gauges, windows are **UE5 Blueprint / data-asset variables**;
+  extracting them (UAssetAPI against the Blueprint CDO, or data-table dumps) feeds the params layer (see
+  `docs/port/gameplay_port.md` "Data"). Study a **new-character mod** to see a character's definition in full.
 - **The BT3 side** — the 114 `BtlInput_TestAction` conditions (`include/battle/btl_char_ctl.h`) and action
   ranges (`docs/systems/combat.md`), which each SZ input maps onto.
 
 ## How to use this
 
-Take each `—` row, find its SZ input and BT3 analogue, add it to `Bt3Training_AcceptInput`/`AcceptCommand`,
-give it a drill and a judgment test, and mark it **M**. That is Phase 1 of `docs/port/gameplay_port.md`.
+Every input is catalogued. Turn a **C** into a **D** by finding its BT3 input, adding it to
+`Bt3Training_AcceptInput`/`AcceptCommand`, and giving it a drill + judgment test — or, for the SZ-only ones,
+building the mechanic (Perception, Sparking unlocks, dash/dodge) in `gameplay_port.md`.

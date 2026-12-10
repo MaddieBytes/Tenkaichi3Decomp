@@ -42,7 +42,9 @@ enum Bt3TrainingInput {
     BT3_TRAIN_DESCEND= 1u << 14, /* descend held (MoveDown) */
     BT3_TRAIN_SKILL  = 1u << 15, /* skill: hold CHARGE, press GUARD (command) */
     BT3_TRAIN_ULTIM  = 1u << 16, /* super / ultimate: hold CHARGE, press BLAST (command) */
-    BT3_TRAIN_COUNT  = 17
+    BT3_TRAIN_DRAGONDASH = 1u << 17, /* hold CHARGE + dash (command) */
+    BT3_TRAIN_SMASH  = 1u << 18, /* rush held (smash attack) */
+    BT3_TRAIN_COUNT  = 19
 };
 
 /* The nine SZ judgment types, evaluated over state BT3 already has. */

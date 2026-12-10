@@ -30,7 +30,7 @@ enum {
     B_UP = 0x010u, B_DOWN = 0x020u, B_LEFT = 0x040u, B_RIGHT = 0x080u,
     B_CHARGE = 0x200u, B_ASCEND = 0x800u, B_DESCEND = 0x1000u
 };
-enum { C_SWITCH = 0x1000u, C_CHARGE_BLAST = 0x200u, C_CHARGE_GUARD = 0x4000u }; /* BTLC_SWITCH */
+enum { C_SWITCH = 0x1000u, C_CHARGE_BLAST = 0x200u, C_CHARGE_GUARD = 0x4000u, C_DRAGONDASH = 0x2u }; /* BTLC_SWITCH */
 
 static uint8_t sPlayer[FIX_SIZE];
 static int sFailed;
@@ -74,6 +74,10 @@ static const struct AcceptCase kAccept[] = {
     { "step", BT3_TRAIN_STEP, B_LEFT, B_LEFT | B_DASH, 0 },      /* dash pressed with a direction held */
     { "skill", BT3_TRAIN_SKILL, 0, 0, C_CHARGE_GUARD },          /* charge + guard command */
     { "ultimate", BT3_TRAIN_ULTIM, 0, 0, C_CHARGE_BLAST },      /* charge + blast command */
+    { "dragondash", BT3_TRAIN_DRAGONDASH, 0, 0, C_DRAGONDASH }, /* charge + dash command */
+    { "smash", BT3_TRAIN_SMASH, 0, B_RUSH, 0 },                  /* rush held */
+    { "soar", BT3_TRAIN_ASCEND, 0, B_ASCEND, 0 },
+    { "swoop", BT3_TRAIN_DESCEND, 0, B_DESCEND, 0 },
 };
 
 static void test_acceptance(void) {
