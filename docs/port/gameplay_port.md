@@ -82,6 +82,45 @@ transformation / switch cards). C# + a native library, runtime patch, AGPL-3.0.
   layers (input, `BtlDecide_*`) in source. Its symbols dump
   (`desenvolvimento/analysis/symbols.json`) names the BT3 functions involved.
 
+## Control schemes: Classic and Standard
+
+Sparking ZERO has two selectable control styles. We want both, as a setting, so a player picks one.
+
+**SZ Classic is BT3's native layout** — their core is identical (BT3 defaults, `btl_input.h:42`):
+
+| Action | BT3 native = SZ Classic |
+|---|---|
+| Guard | Circle (action 2) |
+| Rush attack | Square |
+| Ki blast | Triangle |
+| Step / short dash | Cross |
+| Ki charge | L2 |
+| Ascend / descend | R1 / R2 |
+
+So Classic is essentially the game as it ships (plus SZ-Classic extras if wanted: Revenge Counter on
+L1 double-tap, Blast 1/2 on D-pad combinations).
+
+**SZ Standard (the modern layout)** differs on guard and the shoulder/charge buttons, and adds
+Perception:
+
+| Action | SZ Standard | BT3 needs |
+|---|---|---|
+| Guard | R1 (hold) | BTLB_GUARD from R1 instead of Circle |
+| Perception | Circle | BT3 counter stance (no native Perception) |
+| Ki charge | R2 | BTLB_CHARGE from R2 instead of L2 |
+| Ascend / descend | L1 / L2 | BTLB_ASCEND / DESCEND from L1 / L2 instead of R1 / R2 |
+| Revenge counter | R-stick down | BT3 Emergency Blaster Wave |
+| Supers / Ultimate | R2 + Square / Triangle / Circle | BT3 Blast 2 / Ultimate inputs |
+| Skills | R2 + D-pad | BT3 Blast 1 slots |
+| Sonic sway | R1 + Circle | BT3 vanish / counter |
+
+**How to build it:** a control-scheme setting (`Classic` | `Standard`), applied at the input layer —
+`Port_PadRead` / `BtlInput_RemapButtons` (`btl_input.c:72`) — as the BT3-SparkingControls mod does,
+but in source. Classic = native passthrough; Standard = a remap from SZ-Standard buttons to the BT3
+buttons/commands that trigger each action. The remap is a **pure function** (raw pad -> BT3 button
+word), so it is unit-testable without a fight, like the training harness. It is local-input only, so
+it is safe online and in replays (the decisions are unchanged).
+
 ## Where this lives
 
 - The harness and its wiring: `docs/systems/training.md`, `docs/port/README.md` (2026-12-10).
